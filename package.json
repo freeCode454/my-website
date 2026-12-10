@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run check:content && next build",
+    "build": "npm run check:content && npm run check:serialize && next build",
     "postbuild": "npm run build:search && npm run check:search",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:content": "tsx scripts/check-content.ts",
+    "check:serialize": "tsx scripts/check-serialize.ts",
     "build:search": "tsx scripts/build-search-index.ts",
     "check:search": "tsx scripts/check-search-index.ts"
   },

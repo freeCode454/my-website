@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { COLUMNS, type Column, type ColumnInfo } from "./columns";
+import { validatePlacement } from "./placement";
 import { postMetaSchema, type PostMeta } from "./schema";
 import { countChars, readingMinutes } from "@/lib/format";
 
@@ -121,17 +122,9 @@ function loadSeries(column: ColumnInfo, seriesDir: string): {
   }
 
   const { meta: indexMeta, body: indexBody } = parseFile(indexPath);
-  if (indexMeta.column !== column.id) {
-    fail(toRelative(indexPath), `column 应为 ${column.id}，与所在目录保持一致`);
-  }
-  if (indexMeta.series !== seriesSlug) {
-    fail(
-      toRelative(indexPath),
-      `series 应为 ${seriesSlug}，与所在目录保持一致`,
-    );
-  }
-  if (indexMeta.seriesOrder !== 0) {
-    fail(toRelative(indexPath), "系列 index.md 的 seriesOrder 必须为 0");
+  const indexIssues = validatePlacement(toRelative(indexPath), indexMeta);
+  if (indexIssues.length > 0) {
+    fail(toRelative(indexPath), indexIssues.join("；"));
   }
 
   const chapterNodes: ContentNode[] = [];
@@ -146,26 +139,11 @@ function loadSeries(column: ColumnInfo, seriesDir: string): {
     const chapterPath = path.join(seriesDir, entry.name);
     const { meta, body } = parseFile(chapterPath);
 
-    if (meta.column !== column.id) {
-      fail(toRelative(chapterPath), `column 应为 ${column.id}，与所在目录保持一致`);
-    }
-    if (meta.series !== seriesSlug) {
-      fail(
-        toRelative(chapterPath),
-        `series 应为 ${seriesSlug}，与所在目录保持一致`,
-      );
-    }
-    if (meta.seriesOrder === undefined || meta.seriesOrder < 1) {
-      fail(toRelative(chapterPath), "章节的 seriesOrder 必须是 1 起的整数");
+    const chapterIssues = validatePlacement(toRelative(chapterPath), meta);
+    if (chapterIssues.length > 0) {
+      fail(toRelative(chapterPath), chapterIssues.join("；"));
     }
 
-    const expectedPrefix = `${String(meta.seriesOrder).padStart(2, "0")}-`;
-    if (!slug.startsWith(expectedPrefix)) {
-      fail(
-        toRelative(chapterPath),
-        `文件名需以 ${expectedPrefix} 开头，与 seriesOrder 保持一致`,
-      );
-    }
     if (seenSlugs.has(slug)) {
       fail(toRelative(chapterPath), "同一系列内章节 slug 重复");
     }
@@ -252,20 +230,15 @@ function loadAll(): ContentIndex {
 
       if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
 
-      if (entry.name === "index.md") {
-        fail(toRelative(path.join(columnDir, entry.name)), "index.md 只能出现在系列目录里");
-      }
-
       const slug = entry.name.slice(0, -3);
       const articlePath = path.join(columnDir, entry.name);
       const { meta, body } = parseFile(articlePath);
 
-      if (meta.column !== column.id) {
-        fail(toRelative(articlePath), `column 应为 ${column.id}，与所在目录保持一致`);
+      const articleIssues = validatePlacement(toRelative(articlePath), meta);
+      if (articleIssues.length > 0) {
+        fail(toRelative(articlePath), articleIssues.join("；"));
       }
-      if (meta.series !== undefined || meta.seriesOrder !== undefined) {
-        fail(toRelative(articlePath), "独立文章不要填写 series / seriesOrder");
-      }
+
       if (seenSlugs.has(slug)) {
         fail(toRelative(articlePath), "与同栏目下其他内容 slug 冲突");
       }
