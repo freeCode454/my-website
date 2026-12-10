@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { COLUMNS } from "@/lib/content/columns";
 import {
@@ -21,6 +22,10 @@ import {
   type TimelineItem,
 } from "@/components/home/latest-timeline";
 import styles from "./home.module.css";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function HomePage() {
   const stats = getStats();
