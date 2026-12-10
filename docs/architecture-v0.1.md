@@ -553,14 +553,14 @@ Pagefind 官方文档明确：
 因此：
 
 1. 全站 `<html lang="zh-CN">`，搜索页也必须是 `zh-CN`，否则浏览器会加载错误的语言索引。
-2. 构建环境必须使用带中文分词的 Pagefind 版本；`package.json` 固定 `pagefind@^1.5.0`，并在 CI 日志确认索引页数。
+2. 构建环境必须使用带中文分词的 Pagefind 版本；`package.json` 固定 `pagefind@^1.6.0`，并在 CI 日志确认索引页数。
 3. 搜索质量用真实查询验收（见 3.6），不靠“看起来能用”。
 
 FlexSearch 的 `Charset.CJK` 也支持 CJK 词切分，但需要自己生成索引、控制体积、实现摘要/高亮/键盘导航；只有在 Pagefind 中文效果不达标时才切换。
 
 ### 3.4 推荐结论
 
-**采用 Pagefind 1.5 + Component UI。**
+**采用 Pagefind 1.6（extended）+ Component UI。**
 
 理由：
 
@@ -576,7 +576,7 @@ FlexSearch 的 `Charset.CJK` 也支持 CJK 词切分，但需要自己生成索�
 - 排名/分词策略可调空间小；不支持同义词、拼音搜索、错别字纠正。
 - 每次部署全量重建索引；50 篇没问题，上千篇再评估。
 - `.next/server/app` 是 Next.js 内部构建目录，属于社区通行做法而非官方稳定契约。
-- Pagefind 1.5 的 Component UI 较新，升级前要回归；旧教程里的 `PagefindUI` 是 legacy Default UI。
+- Pagefind 1.6 的 Component UI 较新，升级前要回归；旧教程里的 `PagefindUI` 是 legacy Default UI。
 
 ### 3.5 集成方式
 
@@ -587,15 +587,17 @@ FlexSearch 的 `Charset.CJK` 也支持 CJK 词切分，但需要自己生成索�
   "scripts": {
     "dev": "next dev",
     "build": "npm run check:content && next build",
-    "postbuild": "pagefind --site .next/server/app --output-path public/pagefind",
-    "check:content": "tsx scripts/check-content.ts"
+    "postbuild": "npm run build:search && npm run check:search",
+    "build:search": "tsx scripts/build-search-index.ts",
+    "check:content": "tsx scripts/check-content.ts",
+    "check:search": "tsx scripts/check-search-index.ts"
   },
   "devDependencies": {
-    "pagefind": "^1.5.0",
+    "pagefind": "^1.6.0",
     "tsx": "^4.0.0"
   },
   "dependencies": {
-    "@pagefind/component-ui": "^1.5.0"
+    "@pagefind/component-ui": "^1.6.0"
   }
 }
 ```
@@ -603,6 +605,7 @@ FlexSearch 的 `Charset.CJK` 也支持 CJK 词切分，但需要自己生成索�
 说明：
 
 - npm 生命周期会在 `build` 后自动执行 `postbuild`；Vercel 使用 `npm run build` 时同样生效。索引输出到 `public/pagefind`，URL 为 `/pagefind/...`。
+- **索引用 Pagefind 的 Node API（`scripts/build-search-index.ts`），不用 `pagefind --site` CLI**：CLI 从 `.next/server/app` 的文件路径推导结果 URL，会带上 `.html`（`/tools/raycast.html`），而 `next start` 只响应无后缀路由，搜索结果点击即 404。脚本逐个文件显式给出干净 URL，并只把 HTML 中确实带 `data-pagefind-body` 的页面送进索引（白名单不依赖 Pagefind 的全站推断），随后由 `check:search` 校验页数与语言。
 - `public/pagefind/` 加入 `.gitignore`，不入库。
 - Component UI 的 bundle 路径默认回退到 `/pagefind/`，与输出目录一致；如以后改目录，用 `<pagefind-config bundle-path="...">`。
 - 页面模板只给内容页的正文容器加 `data-pagefind-body`：
@@ -1389,8 +1392,8 @@ Vercel 原生支持 GitHub，push 即部署，不需要本地部署工具。步�
 | `rehype-slug` / `rehype-autolink-headings` / `rehype-stringify` | 标题锚点与输出 | |
 | `rehype-pretty-code` / `shiki` | 构建期代码高亮 | 单主题 |
 | `github-slugger` / `unist-util-visit` / `mdast-util-to-string` | TOC | 与 rehype-slug 同算法 |
-| `pagefind@^1.5`（dev） | 静态索引 CLI | postbuild |
-| `@pagefind/component-ui@^1.5` | 搜索 UI Web Components | 版本与 CLI 对齐 |
+| `pagefind@^1.6`（dev） | 静态索引（Node API） | postbuild；显式指定干净 URL |
+| `@pagefind/component-ui@^1.6` | 搜索 UI Web Components | 版本与索引器对齐 |
 | `@vercel/analytics` | 访问统计 | 根布局 `<Analytics />` |
 | `tsx`（dev） | 运行内容检查脚本 | |
 | `yaml` 或 `js-yaml` | 自定义 frontmatter 序列化 | 需 golden tests |

@@ -5,11 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "npm run check:content && next build",
-    "postbuild": "pagefind --site .next/server/app --output-path public/pagefind && npm run check:search",
+    "postbuild": "npm run build:search && npm run check:search",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:content": "tsx scripts/check-content.ts",
+    "build:search": "tsx scripts/build-search-index.ts",
     "check:search": "tsx scripts/check-search-index.ts"
   },
   "dependencies": {
