@@ -1,0 +1,56 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+  text-align: left;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.error {
+  margin: 0;
+  font-size: 13.5px;
+  color: #a8482f;
+}
+
+.submit {
+  margin-top: var(--sp-2);
+  padding: 11px 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.submit:hover:enabled {
+  background: var(--blue-deep);
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

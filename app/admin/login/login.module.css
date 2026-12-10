@@ -1,0 +1,17 @@
+.page {
+  max-width: 420px;
+  padding-top: var(--sp-8);
+  padding-bottom: var(--sp-8);
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  line-height: 1.3;
+}
+
+.desc {
+  margin-top: var(--sp-3);
+  font-size: 14px;
+  color: var(--ink-2);
+}
