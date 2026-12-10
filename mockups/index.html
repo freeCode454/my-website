@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>知新录 · 个人学习知识库</title>
+  <meta name="description" content="踩坑记录、工具与技巧、提示词库、常用工具、学习心得——一个持续整理的个人学习知识站。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23262421'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23f2c45a' font-family='serif'%3E%E7%9F%A5%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<!-- ============ 导航 ============ -->
+<header class="site-nav">
+  <div class="nav-inner wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">知</span>
+      <span class="brand-text">
+        <span class="brand-name">知新录</span>
+        <span class="brand-sub">个人学习知识库</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" id="siteNav" aria-label="主导航">
+      <a href="#">踩坑记录</a>
+      <a href="#">工具与技巧</a>
+      <a href="#">提示词库</a>
+      <a href="#">常用工具</a>
+      <a href="#">学习心得</a>
+      <div class="nav-mobile-extra">
+        <label class="nav-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.3-3.3"/></svg>
+          <input type="search" placeholder="搜索文章、标签…" aria-label="搜索文章">
+        </label>
+        <a class="btn btn-primary" href="#" title="后台编辑入口（示意）">写文章</a>
+      </div>
+    </nav>
+
+    <div class="nav-actions">
+      <label class="nav-search nav-search-desk">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.3-3.3"/></svg>
+        <input type="search" placeholder="搜索文章、标签…" aria-label="搜索文章">
+        <kbd class="kbd">/</kbd>
+      </label>
+      <a class="btn btn-primary btn-write" href="#" title="后台编辑入口（示意）">写文章</a>
+      <button class="menu-btn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="siteNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ Hero ============ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>个人学习知识库 · 温故知新</p>
+        <h1 class="hero-title">把踩过的坑，<br>写成明天的<span class="hl">捷径</span>。</h1>
+        <p class="hero-sub">这里收着我近几年的踩坑记录、趁手工具、调好的提示词和学习方法。大约 50 篇，大部分公开——一半写给未来的自己，一半希望恰好能帮到你。</p>
+
+        <form class="hero-search" role="search">
+          <span class="search-ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.3-3.3"/></svg>
+          </span>
+          <input id="heroSearchInput" type="search" placeholder="搜索文章、工具或一段 Prompt…" aria-label="搜索文章">
+          <kbd class="kbd">/</kbd>
+          <button class="btn btn-primary" type="submit">搜索</button>
+        </form>
+
+        <div class="hot-row">
+          <span class="hot-label">常搜</span>
+          <a class="hot-link" href="#">Next.js</a>
+          <a class="hot-link" href="#">Vercel 部署</a>
+          <a class="hot-link" href="#">pnpm</a>
+          <a class="hot-link" href="#">Prompt 模板</a>
+          <a class="hot-link" href="#">建站复盘</a>
+        </div>
+      </div>
+
+      <aside class="facts" aria-label="站点速览">
+        <span class="facts-badge">持续更新中</span>
+        <div class="facts-grid">
+          <div class="fact">
+            <p class="fact-v">50</p>
+            <p class="fact-l">篇文章</p>
+          </div>
+          <div class="fact">
+            <p class="fact-v">5</p>
+            <p class="fact-l">个栏目</p>
+          </div>
+          <div class="fact">
+            <p class="fact-v">23.6<small>万</small></p>
+            <p class="fact-l">累计字数</p>
+          </div>
+          <div class="fact">
+            <p class="fact-v">6</p>
+            <p class="fact-l">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              篇仅自己可见
+            </p>
+          </div>
+        </div>
+        <a class="facts-note" href="article.html">
+          <span class="lbl">最近更新 · 2026.12.09</span>
+          <span class="ttl">《Next.js 构建报错七种解法》→</span>
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 五个栏目 ============ -->
+  <section class="section-cats">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 class="sec-title">五个栏目</h2>
+          <p class="sec-desc">按主题归好类，点进去就是该栏目的全部文章</p>
+        </div>
+        <span class="sec-side">50 篇 · 持续整理</span>
+      </div>
+
+      <div class="cat-grid">
+        <a class="cat-card cat-pitfall" href="#" title="栏目页将在下一轮样板中提供">
+          <div class="cat-top">
+            <span class="cat-char">坑</span>
+            <span class="cat-count">18 篇</span>
+          </div>
+          <h3 class="cat-name">踩坑记录</h3>
+          <p class="cat-desc">构建挂了、线上炸了、缓存背锅——都在这。</p>
+        </a>
+
+        <a class="cat-card cat-tips" href="#" title="栏目页将在下一轮样板中提供">
+          <div class="cat-top">
+            <span class="cat-char">技</span>
+            <span class="cat-count">12 篇</span>
+          </div>
+          <h3 class="cat-name">工具与技巧</h3>
+          <p class="cat-desc">让日常开发少一点摩擦的小方法。</p>
+        </a>
+
+        <a class="cat-card cat-prompts" href="#" title="栏目页将在下一轮样板中提供">
+          <div class="cat-top">
+            <span class="cat-char">词</span>
+            <span class="cat-count">8 篇</span>
+          </div>
+          <h3 class="cat-name">提示词库</h3>
+          <p class="cat-desc">调过、验证过、可以直接抄的 Prompt。</p>
+        </a>
+
+        <a class="cat-card cat-toolbox" href="#" title="栏目页将在下一轮样板中提供">
+          <div class="cat-top">
+            <span class="cat-char">具</span>
+            <span class="cat-count">6 篇</span>
+          </div>
+          <h3 class="cat-name">常用工具</h3>
+          <p class="cat-desc">常年躺在 dotfiles 里的趁手家伙。</p>
+        </a>
+
+        <a class="cat-card cat-notes" href="#" title="栏目页将在下一轮样板中提供">
+          <div class="cat-top">
+            <span class="cat-char">学</span>
+            <span class="cat-count">6 篇</span>
+          </div>
+          <h3 class="cat-name">学习心得</h3>
+          <p class="cat-desc">怎么学、怎么记、怎么复盘。</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 最新内容时间线 ============ -->
+  <section class="section-timeline">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 class="sec-title">最近更新</h2>
+          <p class="sec-desc">RSS 暂未开放，欢迎常来看看</p>
+        </div>
+        <a class="sec-link" href="#">查看归档 →</a>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="按栏目筛选（演示）">
+        <button class="filter-pill active" type="button" data-filter="all">全部</button>
+        <button class="filter-pill" type="button" data-filter="pitfall">踩坑记录</button>
+        <button class="filter-pill" type="button" data-filter="tips">工具与技巧</button>
+        <button class="filter-pill" type="button" data-filter="prompts">提示词库</button>
+        <button class="filter-pill" type="button" data-filter="toolbox">常用工具</button>
+        <button class="filter-pill" type="button" data-filter="notes">学习心得</button>
+      </div>
+
+      <div class="timeline">
+        <article class="tl-item cat-pitfall" data-cat="pitfall">
+          <div class="tl-date"><span class="d">12.09</span><span class="y">周三</span></div>
+          <div class="tl-rail"><span class="tl-dot"></span></div>
+          <a class="tl-card" href="article.html">
+            <div class="tl-meta">
+              <span class="pill-cat">踩坑记录</span>
+              <span>6,842 字 · 约 18 分钟</span>
+            </div>
+            <h3 class="tl-title">Next.js 构建期报错 window is not defined：从定位到七种解法</h3>
+            <p class="tl-excerpt">本地 dev 一切正常，推上 Vercel 就炸。把定位步骤、七种解法和一张对照表都整理好了，下次直接翻答案。</p>
+          </a>
+        </article>
+
+        <article class="tl-item cat-tips" data-cat="tips">
+          <div class="tl-date"><span class="d">12.06</span><span class="y">周日</span></div>
+          <div class="tl-rail"><span class="tl-dot"></span></div>
+          <a class="tl-card" href="#">
+            <div class="tl-meta">
+              <span class="pill-cat">工具与技巧</span>
+              <span>2,100 字 · 约 6 分钟</span>
+            </div>
+            <h3 class="tl-title">用 pnpm patch 临时修一个上游依赖的 bug</h3>
+            <p class="tl-excerpt">等不及上游发版的时候，patch 一份本地补丁，再把补丁文件纳入版本管理——升级前记得回头验收。</p>
+          </a>
+        </article>
+
+        <article class="tl-item cat-prompts" data-cat="prompts">
+          <div class="tl-date"><span class="d">12.02</span><span class="y">周三</span></div>
+          <div class="tl-rail"><span class="tl-dot"></span></div>
+          <a class="tl-card" href="#">
+            <div class="tl-meta">
+              <span class="pill-cat">提示词库</span>
+              <span>1,580 字 · 约 4 分钟</span>
+            </div>
+            <h3 class="tl-title">让 AI 改稿不跑偏：一份「最小改动」提示词模板</h3>
+            <p class="tl-excerpt">附使用示例，以及我改了三次才收敛的修订记录。核心就一句：只动需要动的段落。</p>
+          </a>
+        </article>
+
+        <article class="tl-item cat-pitfall is-private" data-cat="pitfall">
+          <div class="tl-date"><span class="d">11.28</span><span class="y">周六</span></div>
+          <div class="tl-rail"><span class="tl-dot"></span></div>
+          <a class="tl-card" href="#" title="私有文章，仅自己可见">
+            <div class="tl-meta">
+              <span class="pill-cat">踩坑记录</span>
+              <span class="pill-private">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                仅自己可见
+              </span>
+              <span>1,960 字 · 约 5 分钟</span>
+            </div>
+            <h3 class="tl-title">Vercel 免费版的隐藏限制：构建内存与函数超时</h3>
+            <p class="tl-excerpt">免费额度不是无限的：构建内存、函数超时、带宽各有上限。这篇只给自己看，记录两个真实撞墙案例。</p>
+          </a>
+        </article>
+
+        <article class="tl-item cat-notes" data-cat="notes">
+          <div class="tl-date"><span class="d">11.21</span><span class="y">周六</span></div>
+          <div class="tl-rail"><span class="tl-dot"></span></div>
+          <a class="tl-card" href="#">
+            <div class="tl-meta">
+              <span class="pill-cat">学习心得</span>
+              <span>3,400 字 · 约 9 分钟</span>
+            </div>
+            <h3 class="tl-title">把 10 万字笔记从 Notion 搬回本地：我的取舍清单</h3>
+            <p class="tl-excerpt">迁移脚本、图片处理、双链断裂的补救，以及最后为什么还是留了一个只读备份。</p>
+          </a>
+        </article>
+
+        <article class="tl-item cat-toolbox" data-cat="toolbox">
+          <div class="tl-date"><span class="d">11.15</span><span class="y">周日</span></div>
+          <div class="tl-rail"><span class="tl-dot"></span></div>
+          <a class="tl-card" href="#">
+            <div class="tl-meta">
+              <span class="pill-cat">常用工具</span>
+              <span>2,600 字 · 约 7 分钟</span>
+            </div>
+            <h3 class="tl-title">常年躺在 dotfiles 里的 7 个命令行小工具（2026 版）</h3>
+            <p class="tl-excerpt">zoxide、fzf、bat、ripgrep……顺手记下各自的配置片段和踩过的小坑。</p>
+          </a>
+        </article>
+      </div>
+
+      <a class="tl-more" href="#">
+        <span>查看归档 · 全部 50 篇</span>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ 页脚 ============ -->
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <a class="brand brand-sm" href="index.html">
+        <span class="brand-mark">知</span>
+        <span class="brand-text"><span class="brand-name">知新录</span></span>
+      </a>
+      <p class="foot-line">写给自己，也写给偶然路过的你。</p>
+      <p class="foot-copy">© 2026 山禾 · Next.js × Vercel</p>
+    </div>
+    <nav class="foot-links" aria-label="页脚导航">
+      <a href="index.html">首页</a>
+      <a href="#">归档</a>
+      <a href="#">关于</a>
+      <a href="#">写文章</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // 移动端菜单
+  var menuBtn = document.querySelector('.menu-btn');
+  var navLinks = document.getElementById('siteNav');
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener('click', function () {
+      var open = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  // "/" 快捷键聚焦搜索
+  var searchInput = document.getElementById('heroSearchInput');
+  var heroForm = document.querySelector('.hero-search');
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      if (searchInput) searchInput.focus();
+    }
+  });
+  if (heroForm) heroForm.addEventListener('submit', function (e) { e.preventDefault(); });
+
+  // 热词点击填入搜索框（演示）
+  document.querySelectorAll('.hot-link').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (searchInput) { searchInput.value = a.textContent.trim(); searchInput.focus(); }
+    });
+  });
+
+  // 栏目筛选（仅前端视觉过滤演示）
+  var pills = document.querySelectorAll('.filter-pill');
+  var items = document.querySelectorAll('.tl-item');
+  pills.forEach(function (p) {
+    p.addEventListener('click', function () {
+      pills.forEach(function (x) { x.classList.remove('active'); });
+      p.classList.add('active');
+      var cat = p.getAttribute('data-filter');
+      items.forEach(function (it) {
+        it.style.display = (cat === 'all' || it.getAttribute('data-cat') === cat) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

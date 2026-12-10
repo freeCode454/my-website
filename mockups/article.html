@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Next.js 构建期报错 window is not defined：从定位到七种解法｜知新录</title>
+  <meta name="description" content="本地 dev 正常、build 就炸的排查笔记：三步定位、七种解法与一张对照表。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23262421'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23f2c45a' font-family='serif'%3E%E7%9F%A5%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-article">
+
+<div class="progress" aria-hidden="true"><span></span></div>
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<!-- ============ 导航 ============ -->
+<header class="site-nav">
+  <div class="nav-inner wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">知</span>
+      <span class="brand-text">
+        <span class="brand-name">知新录</span>
+        <span class="brand-sub">个人学习知识库</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" id="siteNav" aria-label="主导航">
+      <a href="#" class="active">踩坑记录</a>
+      <a href="#">工具与技巧</a>
+      <a href="#">提示词库</a>
+      <a href="#">常用工具</a>
+      <a href="#">学习心得</a>
+      <div class="nav-mobile-extra">
+        <label class="nav-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.3-3.3"/></svg>
+          <input type="search" placeholder="搜索文章、标签…" aria-label="搜索文章">
+        </label>
+        <a class="btn btn-primary" href="#" title="后台编辑入口（示意）">写文章</a>
+      </div>
+    </nav>
+
+    <div class="nav-actions">
+      <label class="nav-search nav-search-desk">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.3-3.3"/></svg>
+        <input type="search" placeholder="搜索文章、标签…" aria-label="搜索文章">
+        <kbd class="kbd">/</kbd>
+      </label>
+      <a class="btn btn-primary btn-write" href="#" title="后台编辑入口（示意）">写文章</a>
+      <button class="menu-btn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="siteNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <nav class="crumbs wrap" aria-label="面包屑">
+    <a href="index.html">首页</a>
+    <span class="crumb-sep">/</span>
+    <a href="#">踩坑记录</a>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-now">window is not defined</span>
+  </nav>
+
+  <div class="reading wrap">
+
+    <!-- 左侧粘性目录 -->
+    <aside class="toc" aria-label="本页目录">
+      <p class="toc-title">本页目录</p>
+      <nav class="toc-list">
+        <a href="#sec-1" class="lv2">01　问题现场</a>
+        <a href="#sec-2" class="lv2">02　为什么会这样</a>
+        <a href="#sec-2-1" class="lv3">定位三步</a>
+        <a href="#sec-3" class="lv2">03　七种解法</a>
+        <a href="#sec-3-1" class="lv3">解法一：useEffect</a>
+        <a href="#sec-3-2" class="lv3">解法二：dynamic import</a>
+        <a href="#sec-3-3" class="lv3">解法三：「use client」的误区</a>
+        <a href="#sec-4" class="lv2">04　一张对照表</a>
+        <a href="#sec-5" class="lv2">05　小结</a>
+      </nav>
+      <p class="toc-foot">6,842 字 · 约 18 分钟<br>最后更新 2026-12-01</p>
+    </aside>
+
+    <div class="article-col">
+
+      <!-- 移动端折叠目录 -->
+      <details class="toc-mobile">
+        <summary>展开目录 · 9 个标题</summary>
+        <nav class="toc-mobile-list" aria-label="本页目录（移动端）">
+          <a href="#sec-1">01　问题现场</a>
+          <a href="#sec-2">02　为什么会这样</a>
+          <a href="#sec-2-1" class="lv3">定位三步</a>
+          <a href="#sec-3">03　七种解法</a>
+          <a href="#sec-3-1" class="lv3">解法一：useEffect</a>
+          <a href="#sec-3-2" class="lv3">解法二：dynamic import</a>
+          <a href="#sec-3-3" class="lv3">解法三：「use client」的误区</a>
+          <a href="#sec-4">04　一张对照表</a>
+          <a href="#sec-5">05　小结</a>
+        </nav>
+      </details>
+
+      <!-- ============ 纸页 ============ -->
+      <article class="paper">
+        <div class="paper-inner">
+
+          <div class="paper-top">
+            <span class="chapter-badge"><span class="num">No.012</span>踩坑记录</span>
+            <div class="ctrl-group" role="group" aria-label="阅读设置">
+              <div class="seg" role="group" aria-label="正文字体">
+                <button type="button" data-font="sans" class="on">黑体</button>
+                <button type="button" data-font="serif">衬线</button>
+              </div>
+              <div class="fs" role="group" aria-label="正文字号">
+                <button type="button" data-fs="-1" aria-label="减小字号">A−</button>
+                <span class="fs-val" data-fs-val aria-live="polite">16px</span>
+                <button type="button" data-fs="1" aria-label="增大字号">A＋</button>
+              </div>
+              <button class="icon-btn" type="button" data-copy-link title="复制本文链接" aria-label="复制本文链接">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.1"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <header class="article-head">
+            <h1 class="article-title">Next.js 构建期报错 window is not defined：从定位到七种解法</h1>
+            <div class="article-meta">
+              <span class="author"><span class="avatar">禾</span>山禾</span>
+              <span class="meta-item">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                2026-11-28
+              </span>
+              <span class="meta-item">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                约 18 分钟
+              </span>
+              <span class="meta-item">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+                6,842 字
+              </span>
+            </div>
+            <div class="tag-row">
+              <a class="tag" href="#"># Next.js</a>
+              <a class="tag" href="#"># SSR</a>
+              <a class="tag" href="#"># Vercel</a>
+              <a class="tag" href="#"># 排错笔记</a>
+            </div>
+          </header>
+
+          <div class="rule" role="presentation"><span></span></div>
+
+          <div class="article-body" id="articleBody">
+
+            <p class="lead">这个报错我在三个项目里遇到过。每次第一反应都是「我没用 window 啊」，可顺着栈往下翻，问题往往藏在二三层依赖里。这篇把定位过程整理成三步，再给出七种解法——下次再炸，直接翻到 04 那张表。</p>
+
+            <h2 id="sec-1"><span class="h-num">01</span>问题现场：dev 正常，build 就炸</h2>
+
+            <p>本地 <code>next dev</code> 一切正常，页面也能跑；推到 Vercel 之后，构建日志停在 Generating static pages，然后甩出这么一段：</p>
+
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-dots"><i></i><i></i><i></i></span>
+                <span class="code-file">terminal · 构建日志</span>
+                <button class="copy-code" type="button">复制</button>
+              </div>
+              <pre><code><span class="c">$</span> next build
+✓ Compiled successfully
+✓ Generating static pages (24/24)
+
+<span class="e">ReferenceError: window is not defined</span>
+    at Object.&lt;anonymous&gt; (node_modules/chart-kit/dist/index.js:1:2894)
+    at require (node:internal/modules/cjs/loader:1210:18)</code></pre>
+            </div>
+
+            <p>注意报错栈：真正炸的位置在 <code>chart-kit/dist/index.js</code> 的第一行压缩代码里，而不是我们的业务组件。构建时 Next.js 会在 Node.js 环境里把所有页面预渲染一遍，而 Node 里没有 <code>window</code>、<code>document</code>、<code>localStorage</code>——任何顶层访问都会当场去世。</p>
+
+            <h2 id="sec-2"><span class="h-num">02</span>为什么会这样</h2>
+
+            <p>React 组件在服务端预渲染时只跑一遍 render，不跑 <code>useEffect</code>，也不执行事件回调。所以写在 <code>useEffect</code>、事件处理函数里的浏览器 API 都是安全的；危险的只有一种——<strong>模块顶层直接执行</strong>。</p>
+
+            <p>很多第三方库为了省事，会在模块顶层读取 <code>window.matchMedia</code> 或者挂载全局变量，import 的瞬间就执行了。这也是为什么「我明明检查了自己的代码」却还是找不到 window。</p>
+
+            <blockquote>
+              <p>服务端渲染的第一性原理：你的代码会先在一个没有浏览器 API 的环境里跑一遍。凡是假定 window 存在的模块，都会在构建时暴露。</p>
+              <footer>—— 记在某次凌晨两点的调试笔记里</footer>
+            </blockquote>
+
+            <h3 id="sec-2-1">定位三步（先做这三件事）</h3>
+
+            <ol>
+              <li>看报错栈，找到属于业务代码的最后一行——从报错位置往下翻，直到出现 <code>src/</code> 的路径；</li>
+              <li>全局搜顶层访问，先排除测试文件，再看 import 链上有没有可疑的第三方库；</li>
+              <li>二分法注释组件或 import，重新构建，直到报错消失，锁定范围。</li>
+            </ol>
+
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-dots"><i></i><i></i><i></i></span>
+                <span class="code-file">terminal · 全局搜索</span>
+                <button class="copy-code" type="button">复制</button>
+              </div>
+              <pre><code><span class="c"># 在 src 下找最可能的顶层访问（排除测试文件）</span>
+rg -n <span class="s">"window\.|document\.|localStorage"</span> src/ -g <span class="s">"!*.test.*"</span></code></pre>
+            </div>
+
+            <p>命中的文件里，重点看 import 链：有时候是 A import B，B 又 import 了出问题的库，而你的组件本身干干净净。</p>
+
+            <h2 id="sec-3"><span class="h-num">03</span>七种解法（先给最常见的三种）</h2>
+
+            <p>按推荐顺序排列。前三种能解决八成场景，后面四种是兜底。</p>
+
+            <h3 id="sec-3-1">解法一：把访问挪进 useEffect</h3>
+
+            <p>适用于只是读取浏览器信息（宽度、DPR、主题偏好）的情况。代价是首帧拿到的是默认值，需要处理一下闪烁。</p>
+
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-dots"><i></i><i></i><i></i></span>
+                <span class="code-file">components/chart-panel.tsx · 错误示范</span>
+                <button class="copy-code" type="button">复制</button>
+              </div>
+              <pre><code><span class="c">// 模块顶层执行，构建时在 Node 里直接炸掉</span>
+<span class="s">"use client"</span>;
+
+<span class="k">const</span> DPR = <span class="k">window</span>.devicePixelRatio;
+
+<span class="k">export function</span> <span class="f">ChartPanel</span>() {
+  <span class="k">return</span> &lt;canvas data-dpr={DPR} /&gt;;
+}</code></pre>
+            </div>
+
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-dots"><i></i><i></i><i></i></span>
+                <span class="code-file">components/chart-panel.tsx · 正确写法</span>
+                <button class="copy-code" type="button">复制</button>
+              </div>
+              <pre><code><span class="s">"use client"</span>;
+
+<span class="k">export function</span> <span class="f">ChartPanel</span>() {
+  <span class="k">const</span> [dpr, setDpr] = <span class="f">useState</span>(1);
+
+  <span class="f">useEffect</span>(() =&gt; {
+    <span class="c">// 只会在浏览器里执行</span>
+    <span class="f">setDpr</span>(<span class="k">window</span>.devicePixelRatio);
+  }, []);
+
+  <span class="k">return</span> &lt;canvas data-dpr={dpr} /&gt;;
+}</code></pre>
+            </div>
+
+            <h3 id="sec-3-2">解法二：dynamic import + ssr: false</h3>
+
+            <p>整块组件强依赖浏览器时用这招。注意 <code>ssr: false</code> 只能在客户端组件里使用，整块组件不参与预渲染，首屏会出现一小段占位空白。</p>
+
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-dots"><i></i><i></i><i></i></span>
+                <span class="code-file">app/page.tsx</span>
+                <button class="copy-code" type="button">复制</button>
+              </div>
+              <pre><code><span class="k">import</span> dynamic <span class="k">from</span> <span class="s">"next/dynamic"</span>;
+
+<span class="k">const</span> ChartPanel = <span class="f">dynamic</span>(
+  () =&gt; <span class="k">import</span>(<span class="s">"@/components/chart-panel"</span>),
+  { ssr: <span class="k">false</span> },
+);
+
+<span class="k">export default function</span> <span class="f">Page</span>() {
+  <span class="k">return</span> &lt;ChartPanel /&gt;;
+}</code></pre>
+            </div>
+
+            <h3 id="sec-3-3">解法三：别再迷信「use client」</h3>
+
+            <div class="callout">
+              <span class="callout-ico" aria-hidden="true">i</span>
+              <p><strong>「use client」不等于跳过 SSR。</strong>它只声明这个组件在客户端也需要水合，服务端预渲染照样会执行模块顶层——所以 window 一样炸。它解决的是「在哪运行」，不是「会不会在服务端运行」。</p>
+            </div>
+
+            <p>那什么时候它有用？当报错来自水合不一致，或者你需要用 <code>useState</code> / <code>useEffect</code> 时。把它当成标记，而不是开关。</p>
+
+            <p>其余四种兜底方案，按成本从低到高：</p>
+
+            <ol start="4">
+              <li>用 <code>typeof window !== "undefined"</code> 包住顶层访问——适合工具函数，但注意别让 HTML 输出不一致；</li>
+              <li>换掉依赖：找同构的替代品（chart-kit → recharts 之类），一劳永逸但迁移成本最高；</li>
+              <li>先升级：不少库在新版本里修了这个问题，翻一下 CHANGELOG 再决定；</li>
+              <li>最后才考虑 <code>pnpm patch</code>：patch 一份并写好注释，升级时记得复查。</li>
+            </ol>
+
+            <h2 id="sec-4"><span class="h-num">04</span>一张对照表</h2>
+
+            <p>把七种解法压缩成一张表，贴在项目 README 里也能用：</p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>解法</th>
+                    <th>适用场景</th>
+                    <th>注意点</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>useEffect 内访问</td>
+                    <td>读取窗口尺寸、DPR、主题偏好</td>
+                    <td>首帧为默认值，必要时用骨架屏兜住</td>
+                  </tr>
+                  <tr>
+                    <td>dynamic + ssr: false</td>
+                    <td>整块组件强依赖浏览器</td>
+                    <td>只能在客户端组件中使用</td>
+                  </tr>
+                  <tr>
+                    <td>typeof window 判断</td>
+                    <td>工具函数、库代码</td>
+                    <td>只防执行，不防水合不一致</td>
+                  </tr>
+                  <tr>
+                    <td>换同构替代库</td>
+                    <td>图表、动画类依赖</td>
+                    <td>迁移成本最高，但一劳永逸</td>
+                  </tr>
+                  <tr>
+                    <td>pnpm patch</td>
+                    <td>上游短期不修</td>
+                    <td>记录原因，升级前复查</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">按改造成本从低到高排序；「use client」不在此列，它不是解法。</p>
+
+            <h2 id="sec-5"><span class="h-num">05</span>小结</h2>
+
+            <ul>
+              <li>先看栈，再动手。报错栈里最后出现的 <code>src/</code> 路径，比你的直觉更可信；</li>
+              <li>顶层副作用是万恶之源，能挪进 <code>useEffect</code> 的，就别留在模块顶层；</li>
+              <li>别硬修 node_modules——dynamic、换库、patch 三条路，按成本从低到高选。</li>
+            </ul>
+
+            <p>以上代码在 Next.js 14.2 和 15 上分别验证过。如果你遇到的是别的变体，欢迎写邮件补充，我会把这篇文章持续更新下去。</p>
+
+          </div>
+
+          <footer class="article-foot">
+            <span>最后更新于 2026-12-01 · 全文 6,842 字</span>
+            <span>本文以 CC BY-NC-SA 4.0 共享</span>
+          </footer>
+
+          <div class="page-no" aria-hidden="true">— 012 —</div>
+
+        </div>
+      </article>
+
+      <!-- 上下篇 -->
+      <nav class="pager" aria-label="上下篇导航">
+        <a class="prev" href="#">
+          <span class="dir">← 上一篇</span>
+          <span class="ttl">Vercel 免费版的隐藏限制：构建内存与函数超时</span>
+        </a>
+        <a class="next" href="#">
+          <span class="dir">下一篇 →</span>
+          <span class="ttl">用 pnpm patch 临时修一个上游依赖的 bug</span>
+        </a>
+      </nav>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- ============ 页脚 ============ -->
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <a class="brand brand-sm" href="index.html">
+        <span class="brand-mark">知</span>
+        <span class="brand-text"><span class="brand-name">知新录</span></span>
+      </a>
+      <p class="foot-line">写给自己，也写给偶然路过的你。</p>
+      <p class="foot-copy">© 2026 山禾 · Next.js × Vercel</p>
+    </div>
+    <nav class="foot-links" aria-label="页脚导航">
+      <a href="index.html">首页</a>
+      <a href="#">归档</a>
+      <a href="#">关于</a>
+      <a href="#">写文章</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // 移动端菜单
+  var menuBtn = document.querySelector('.menu-btn');
+  var navLinks = document.getElementById('siteNav');
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener('click', function () {
+      var open = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  // "/" 快捷键聚焦搜索
+  var searchInput = document.querySelector('.nav-search-desk input');
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      if (searchInput) searchInput.focus();
+    }
+  });
+
+  // 目录高亮 + 阅读进度
+  var headings = [].slice.call(document.querySelectorAll('.article-body h2[id], .article-body h3[id]'));
+  var tocLinks = [].slice.call(document.querySelectorAll('.toc-list a, .toc-mobile-list a'));
+  var progressBar = document.querySelector('.progress span');
+
+  function onScroll() {
+    var offset = 96;
+    var current = headings.length ? headings[0].id : null;
+    headings.forEach(function (h) {
+      if (h.getBoundingClientRect().top <= offset) current = h.id;
+    });
+    tocLinks.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    if (progressBar) progressBar.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  // 字号切换
+  var body = document.getElementById('articleBody');
+  var sizes = [14, 15, 16, 17, 18, 19];
+  var idx = 2;
+  var fsVal = document.querySelector('[data-fs-val]');
+  function applySize() {
+    body.style.setProperty('--reading-size', sizes[idx] + 'px');
+    if (fsVal) fsVal.textContent = sizes[idx] + 'px';
+  }
+  document.querySelectorAll('[data-fs]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      idx = Math.min(sizes.length - 1, Math.max(0, idx + parseInt(btn.getAttribute('data-fs'), 10)));
+      applySize();
+    });
+  });
+  applySize();
+
+  // 衬线 / 黑体切换
+  document.querySelectorAll('[data-font]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('[data-font]').forEach(function (b) {
+        b.classList.toggle('on', b === btn);
+      });
+      body.classList.toggle('serif', btn.getAttribute('data-font') === 'serif');
+    });
+  });
+
+  // 复制代码
+  document.querySelectorAll('.copy-code').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.closest('.code-block').querySelector('pre');
+      var text = pre ? pre.innerText : '';
+      var done = function () {
+        btn.textContent = '已复制';
+        btn.classList.add('copied');
+        setTimeout(function () { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else { done(); }
+    });
+  });
+
+  // 复制链接
+  var linkBtn = document.querySelector('[data-copy-link]');
+  if (linkBtn) {
+    linkBtn.addEventListener('click', function () {
+      var done = function () {
+        linkBtn.classList.add('copied');
+        setTimeout(function () { linkBtn.classList.remove('copied'); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).then(done).catch(done);
+      } else { done(); }
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
