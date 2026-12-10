@@ -1,0 +1,261 @@
+.page {
+  padding-bottom: var(--sp-8);
+}
+
+.crumbs {
+  padding-top: var(--sp-5);
+  padding-bottom: var(--sp-4);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.crumbs ol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 6px;
+  color: var(--line-strong);
+}
+
+.crumbs a:hover {
+  color: var(--blue);
+}
+
+.crumbs [aria-current="page"] {
+  color: var(--ink-2);
+}
+
+/* ============ 栏目头部 ============ */
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-5);
+  padding-bottom: var(--sp-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.char {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: var(--cat-soft);
+  color: var(--cat);
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+.title {
+  margin-top: 2px;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.desc {
+  margin-top: 6px;
+  max-width: 44em;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+.count {
+  align-self: end;
+  padding: 5px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 13px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* ============ 列表 ============ */
+.list {
+  display: grid;
+  gap: var(--sp-4);
+  margin-top: var(--sp-5);
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.date {
+  padding-top: 16px;
+  text-align: right;
+  line-height: 1.2;
+}
+
+.dateMain {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.dateSub {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.card {
+  display: block;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--shadow-1);
+  transition: transform 0.18s ease, box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-2);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.pill,
+.pillSeries {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pill {
+  border: 1px solid var(--line-strong);
+  color: var(--ink-2);
+}
+
+.pillSeries {
+  border: 1px solid var(--yellow-line);
+  background: var(--yellow-soft);
+  color: #7a5a10;
+}
+
+.cardTitle {
+  margin-top: 10px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.summary {
+  margin-top: var(--sp-2);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: var(--sp-3);
+}
+
+.tags li {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.tags li + li::before {
+  content: "#";
+  margin-right: 2px;
+  color: var(--line-strong);
+}
+
+.empty {
+  margin-top: var(--sp-5);
+  padding: var(--sp-7) var(--sp-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 920px) {
+  .head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .count {
+    grid-column: 1 / -1;
+    justify-self: start;
+    align-self: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+
+  .title {
+    font-size: 26px;
+  }
+
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .date {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-2);
+    padding: 0;
+    text-align: left;
+  }
+
+  .dateMain {
+    font-size: 14px;
+  }
+
+  .dateSub {
+    margin-top: 0;
+  }
+
+  .card {
+    padding: 16px 18px;
+  }
+
+  .cardTitle {
+    font-size: 18px;
+  }
+}

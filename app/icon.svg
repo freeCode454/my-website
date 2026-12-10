@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="知新录">
+  <rect width="32" height="32" rx="9" fill="#262421" />
+  <text
+    x="16"
+    y="22.5"
+    text-anchor="middle"
+    font-family="'Songti SC','Noto Serif SC','STSong','SimSun',serif"
+    font-size="19"
+    font-weight="700"
+    fill="#faf8f4"
+  >知</text>
+</svg>
