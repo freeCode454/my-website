@@ -5,6 +5,7 @@
 - 状态：待第 7 节问题拍板后进入实现
 - 目标受众：站主、平台开发、后续维护者
 - 主仓库：GitHub `git@github.com:freeCode454/my-website.git`（账号 `freeCode454`，仓库 `my-website`）
+- 生产分支：`master`（远端实际默认分支；Vercel Production Branch 与 `GITHUB_BRANCH` 都按 `master` 配置）
 - 部署：GitHub 单一主仓库 + Vercel 原生 Git 集成；push 自动构建部署
 - 关联文档：`docs/content-spec-v0.1.md`（内容模型与写作规范的基础；其中 `visibility` 与私有内容章节已被本次决策覆盖，待 v0.2 同步）
 - 适用范围：Next.js 平台侧架构；不含视觉设计、具体文章内容与域名采购
@@ -986,7 +987,7 @@ if (origin && host && new URL(origin).host !== host) {
 const API = 'https://api.github.com';
 const owner = process.env.GITHUB_OWNER!;
 const repo = process.env.GITHUB_REPO!;
-const branch = process.env.GITHUB_BRANCH ?? 'main';
+const branch = process.env.GITHUB_BRANCH ?? 'master';
 
 function headers() {
   const token = process.env.GITHUB_TOKEN;
@@ -1173,7 +1174,7 @@ export async function POST(req: NextRequest) {
 
 仓库地址：`git@github.com:freeCode454/my-website.git`，账号 `freeCode454`，仓库 `my-website`。站点内容全站公开，但仓库建议设为 **Private**：`draft: true` 的草稿源文件不应提前公开；若仓库改为 Public，所有草稿与提交历史也会公开。
 
-首次初始化与推送（先创建 `.gitignore`，内容见下方；在项目根目录执行）：
+首次初始化与推送（先创建 `.gitignore`，内容见下方；在项目根目录执行）。**仓库已完成初始化并推送在 `master` 分支上，以下命令仅作为重建时的参考**：
 
 ```bash
 cd D:/AIProject/my-website
@@ -1181,19 +1182,19 @@ cd D:/AIProject/my-website
 git init
 git add .
 git commit -m "docs: add content spec and architecture v0.1"
-git branch -M main
+git branch -M master
 
 git remote add origin git@github.com:freeCode454/my-website.git
 
 # 先验证 SSH 授权，再推送
 ssh -T git@github.com
-git push -u origin main
+git push -u origin master
 ```
 
 注意事项：
 
-- **分支名**：GitHub 新仓库默认分支是 `main`；Vercel 的 Production Branch 与 `GITHUB_BRANCH` 都必须同为 `main`。
-- **空仓库优先**：在 GitHub 新建仓库时不要勾选初始化 README / .gitignore，避免首次 push 需要先 pull/rebase。若已有 README，先 `git pull --rebase origin main`。
+- **分支名（已按实际收口）**：远端默认分支是 **`master`**，不是 `main`；不改名、不重建分支。Vercel 的 Production Branch 与 `GITHUB_BRANCH` 都必须同为 `master`。
+- **空仓库优先**：在 GitHub 新建仓库时不要勾选初始化 README / .gitignore，避免首次 push 需要先 pull/rebase。若已有 README，先 `git pull --rebase origin master`。
 - **SSH 授权是用户本机环境**：`ssh -T git@github.com` 返回 `Hi freeCode454! You've successfully authenticated...` 才继续 push。若返回 `Permission denied (publickey)`，说明本机没有可用密钥或公钥未加到 GitHub；这是正常阻塞，处理方式见下方待办，**不要把私钥发到聊天里，也不要用别人的账号/共享凭据绕路**。
 - **本架构文档的交付不包含实际 push**：文档写入本地 `docs/` 即可；首次推送需在你本机 SSH 就绪后执行。
 
@@ -1213,7 +1214,7 @@ public/pagefind/
 
 1. 在 GitHub 创建/确认 `freeCode454/my-website` 仓库，可见性设为 Private，不初始化 README。
 2. 本机生成或导入 SSH 密钥，并把**公钥**添加到 GitHub（Settings → SSH and GPG keys）；用 `ssh -T git@github.com` 验证。没有可用密钥时，首次 push 暂停在此，不影响文档评审。
-3. 首次 `git push -u origin main`，确认 GitHub 默认分支为 `main`。
+3. 首次 `git push -u origin master`，确认 GitHub 默认分支为 `master`（已完成：`origin/master` 现有 6 个 commit）。
 4. 在 Vercel 导入该仓库（6.2），安装/授权 Vercel GitHub App 时只授予 `my-website` 仓库访问权。
 5. 配置 6.3 的环境变量，触发一次部署，验证首页、文章页、`/admin`、搜索索引。
 6. 在目标网络实测 Vercel 访问速度（见 6.7），确认是否可接受。
@@ -1226,7 +1227,7 @@ Vercel 原生支持 GitHub，push 即部署，不需要本地部署工具。步�
 2. Framework Preset 自动识别 Next.js；Root Directory 保持 `./`。
 3. Build Command 显式设为 `npm run build`（确保 npm 生命周期触发 `postbuild` 的 Pagefind；不要只写 `next build`）。Install Command 默认 `npm install`，Output Directory 默认 `.next`。
 4. Settings → General → Node.js Version：22.x LTS。
-5. Settings → Git → Production Branch：`main`；Automatic Deployments 保持开启（push 到生产分支即部署）。
+5. Settings → Git → Production Branch：`master`；Automatic Deployments 保持开启（push 到生产分支即部署）。
 6. 首版建议关闭 Preview Deployments（Settings → Git → Preview Deployments）。理由：个人站只有一条主线，减少部署次数，也避免 Preview 环境出现额外可写入口；需要分支预览时再开。
 7. 在 Settings → Environment Variables 配置 6.3，Production 与 Preview 分开；保存后需重新部署才生效。
 8. 点击 Deploy，或在本地 push 一次触发首个生产部署。
@@ -1251,7 +1252,7 @@ Vercel 原生支持 GitHub，push 即部署，不需要本地部署工具。步�
 | `GITHUB_TOKEN` | 读写内容仓库 | GitHub fine-grained PAT，仅 `Contents: Read and write`；只显示一次 | 仅 Production（Preview 不配） |
 | `GITHUB_OWNER` | 仓库所有者 | `freeCode454` | Production |
 | `GITHUB_REPO` | 仓库名 | `my-website` | Production |
-| `GITHUB_BRANCH` | 内容分支 | `main`，与 Vercel Production Branch 一致 | Production |
+| `GITHUB_BRANCH` | 内容分支 | `master`，与 Vercel Production Branch 一致 | Production |
 
 **GitHub token 创建方式（不记录真实值）**
 
@@ -1270,7 +1271,7 @@ Vercel 原生支持 GitHub，push 即部署，不需要本地部署工具。步�
 ### 6.4 从提交到上线（自动部署）
 
 ```
-本地写作：编辑 content → git commit → git push origin main
+本地写作：编辑 content → git commit → git push origin master
         → GitHub 仓库更新
         → Vercel 收到 push → npm run build（next build + Pagefind）→ 上线
 
