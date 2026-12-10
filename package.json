@@ -4,12 +4,16 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run check:content && next build",
+    "postbuild": "pagefind --site .next/server/app --output-path public/pagefind && npm run check:search",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:content": "tsx scripts/check-content.ts",
+    "check:search": "tsx scripts/check-search-index.ts"
   },
   "dependencies": {
+    "@pagefind/component-ui": "^1.6.0",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
     "mdast-util-to-string": "^4.0.0",
@@ -33,6 +37,8 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "pagefind": "^1.6.0",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

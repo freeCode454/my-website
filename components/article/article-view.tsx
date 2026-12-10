@@ -85,7 +85,11 @@ export async function ArticleView({ node, series }: ArticleViewProps) {
         <div className={styles.articleCol}>
           {hasToc ? <MobileToc items={tocItems} /> : null}
 
-          <article className={styles.paper} data-column={node.column}>
+          <article
+            className={styles.paper}
+            data-column={node.column}
+            data-pagefind-body
+          >
             <div className={styles.paperInner}>
               <div className={styles.paperTop}>
                 <span className={styles.badge}>

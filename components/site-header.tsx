@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { COLUMNS } from "@/lib/content/columns";
 import { SITE } from "@/lib/site";
+import { SearchEntry } from "@/components/search/search-entry";
 import styles from "./site-header.module.css";
 
 export function SiteHeader() {
@@ -63,6 +64,8 @@ export function SiteHeader() {
           <span className={styles.dot} aria-hidden="true" />
           内容持续更新
         </p>
+
+        <SearchEntry />
 
         <button
           type="button"

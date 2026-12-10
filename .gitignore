@@ -20,6 +20,9 @@
 # production
 /build
 
+# pagefind 构建产物（postbuild 生成，不入库）
+/public/pagefind/
+
 # misc
 .DS_Store
 *.pem

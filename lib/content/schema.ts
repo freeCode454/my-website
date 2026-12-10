@@ -73,6 +73,15 @@ export const postMetaSchema = baseFields
     const add = (path: (string | number)[], message: string) =>
       ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
 
+    // 全站公开后 draft 是唯一发布开关；旧文件里的 visibility 不再静默保留，直接报错，
+    // 避免作者误以为它还能控制发布（架构文档 2.2）。
+    if ("visibility" in meta) {
+      add(
+        ["visibility"],
+        "visibility 已废弃：全站公开，请删除该字段，仅用 draft 控制发布",
+      );
+    }
+
     if (meta.updated && meta.updated.getTime() < meta.date.getTime()) {
       add(["updated"], "updated 不能早于 date");
     }
@@ -97,3 +106,30 @@ export const postMetaSchema = baseFields
   });
 
 export type PostMeta = z.infer<typeof postMetaSchema>;
+
+/**
+ * 已知 frontmatter 字段清单。
+ * schema 是 passthrough 的，未知扩展字段会被原样保留；
+ * check-content 用这份清单把它们识别出来，只做告警、不阻断构建（验收清单 B-03）。
+ */
+export const KNOWN_META_FIELDS = [
+  "title",
+  "date",
+  "updated",
+  "column",
+  "series",
+  "seriesOrder",
+  "summary",
+  "tags",
+  "draft",
+  "cover",
+  "aliases",
+  "promptModels",
+  "promptScenes",
+  "promptVariables",
+  "promptVersion",
+  "toolUrl",
+  "toolPlatforms",
+  "toolPricing",
+  "toolOpenSource",
+] as const;
