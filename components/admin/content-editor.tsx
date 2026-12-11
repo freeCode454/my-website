@@ -568,6 +568,8 @@ export function ContentEditor({ mode, initial, defaultColumn }: ContentEditorPro
       if (!file) return;
       setStash({ savedAt: Date.now(), form });
       applyServerFile(file);
+      // 保留冲突前的本地草稿：加载最新版本不覆盖 localStorage 里的用户版本
+      skipDraftWriteRef.current = true;
       setConflict(null);
       setPendingOverwrite(false);
       setRestored(false);
