@@ -1,21 +1,12 @@
 import { z } from "zod";
 import { COLUMN_IDS } from "./columns";
+import { TOOL_PLATFORMS, TOOL_PRICING } from "./vocab";
 
 /** slug 规则：小写字母、数字，以单个连字符分隔 */
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export const TOOL_PLATFORMS = [
-  "Web",
-  "Windows",
-  "macOS",
-  "Linux",
-  "iOS",
-  "Android",
-  "CLI",
-  "插件",
-] as const;
-
-export const TOOL_PRICING = ["free", "freemium", "paid"] as const;
+// 词表单一来源在 ./vocab（客户端编辑器也要用），这里原样转出保持既有引用
+export { TOOL_PLATFORMS, TOOL_PRICING } from "./vocab";
 
 /** 日期：允许 YAML 原生日期或 YYYY-MM-DD 字符串 */
 const isoDate = z.coerce.date({

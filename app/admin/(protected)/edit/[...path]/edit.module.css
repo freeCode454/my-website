@@ -1,0 +1,37 @@
+.error {
+  margin-top: var(--sp-4);
+  padding: var(--sp-5);
+  border: 1px solid #e2c0b4;
+  border-radius: var(--radius-md);
+  background: #fdf4f0;
+}
+
+.errorTitle {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: #8c3c25;
+}
+
+.errorText {
+  margin-top: var(--sp-2);
+  font-size: 13.5px;
+  color: #7a3a27;
+  overflow-wrap: anywhere;
+}
+
+.errorHint {
+  margin-top: var(--sp-3);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.back {
+  display: inline-block;
+  margin-top: var(--sp-4);
+  font-size: 13.5px;
+  color: var(--blue);
+}
+
+.back:hover {
+  text-decoration: underline;
+}

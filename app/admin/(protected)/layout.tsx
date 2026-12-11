@@ -19,7 +19,9 @@ export default async function AdminLayout({
   await requireAdmin();
 
   return (
-    <div className={styles.shell}>
+    // data-pagefind-ignore 是防御性措施：即使未来布局误加 data-pagefind-body，
+    // 管理区也不会进入搜索索引（架构 3.6）
+    <div className={styles.shell} data-pagefind-ignore="all">
       <div className={`wrap ${styles.bar}`}>
         <nav className={styles.nav} aria-label="管理区导航">
           <Link className={styles.link} href="/admin">
