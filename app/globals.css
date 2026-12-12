@@ -11,7 +11,8 @@
   --card: #fffdf9;
   --ink: #262421;
   --ink-2: #4d473f;
-  --ink-3: #7c7468;
+  /* 辅助文字色：在 paper / card / paper-2 / 代码底上均 ≥4.5:1（WCAG AA） */
+  --ink-3: #6e665a;
   --line: #e7e1d5;
   --line-strong: #d8d0c0;
 
