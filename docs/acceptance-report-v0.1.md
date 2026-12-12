@@ -236,3 +236,134 @@ npm ci && npm run build → exit 0（20:19:06 → 20:19:58，含依赖重装；n
    - 样式/前端 Bot：A-02（`--ink-3` 对比度）、R-09（触控目标尺寸）。
    - 前端/配置 Bot：LINT-01（`public/pagefind/**` 忽略 + 两处 react-hooks 规则错误）。
 4. 修复与人工确认完成后，建议按同一清单执行轮次 2 验收；长文性能项需在迁移 10 万字样本后补测。
+
+---
+
+# 轮次 2 复验记录（定向：A-02 / R-09 / LINT-01 / 自动化门槛）
+
+- 验收时间：2026-12-12 20:57–21:05；生产构建 `next start` 于 `127.0.0.1:3100`，mock GitHub 于 `127.0.0.1:4010`。
+- 验收基准 commit：**`a720554`**（`fix(a11y): 调整 insights 强调色满足 WCAG AA（#8c6017）`）。`git fetch` 后 `HEAD = origin/master = a720554`，领先/落后 = 0/0，工作区干净，无需快进。
+- 轮次 1 以来的修复提交：`791ef92`（A-02 辅助色）、`4688371`（R-09 触控目标）、`22dcb94`（LINT-01）、`a720554`（insights 强调色）。
+- 环境同轮次 1：Windows 10.0.26300 / Node v24.18.0（engines 要求 22.x，EBADENGINE 警告仍在）/ npm 11.16.0 / Chrome 158 headless（CDP）/ axe-core 4.10.2。
+- 业务代码未改动；本记录仅追加报告文件。来函将 axe 检查称为 A-06；按清单，axe/Lighthouse 门槛为 **A-07**，A-06 为动效减弱。本轮两者均已覆盖。
+
+## 2-1. 分组结果（本轮定向项）
+
+| 分组 | 条目 | 结果摘要 |
+| --- | --- | --- |
+| 通过 | R-09 | 390px 下全部目标控件 ≥44×44，移动目录条目高 44px |
+| 通过 | LINT-01 | `npm run lint` exit 0（0 errors / 2 warnings） |
+| 通过 | A-06 | `prefers-reduced-motion: reduce` 下过渡/动画 = 1e-05s，`scroll-behavior: auto` |
+| 通过 | 关键门禁回归 | build / Pagefind / sitemap / robots / draft 隔离 / `/admin` mock 冒烟 26/26 |
+| **失败** | **A-02（收窄为代码高亮子项）** | UI 文字全通过；代码高亮 token 有 3 种颜色 4.13–4.34 < 4.5，7 页 25 个节点 |
+| **失败** | **A-07（自动化门槛）** | 文章页 axe 2 serious：代码高亮 color-contrast + `.table-wrap` scrollable-region-focusable；Lighthouse 未安装未跑 |
+
+按 85 项清单口径更新：通过 58 / 失败 2（A-02、A-07）/ 需人工确认 25（含 16 项原阻塞待办）。
+
+## 2-2. 失败项（复现命令与关键输出）
+
+### 失败 1：A-02 代码高亮 token 对比度不达标（阻塞，axe 全量扫描新暴露）
+
+文章页 `color-contrast` serious 9 个节点，均为 Shiki `github-light` 主题内联色，在代码底 `#f7f3ea` 上：
+
+| token 颜色 | 用途 | 对比度 | 字号 |
+| --- | --- | --- | --- |
+| `#6a737d` | 注释 | **4.34** | 13.5px |
+| `#d73a49` | 关键字（`const`/`import`/`from`） | **4.13** | 13.5px |
+| `#22863a` | 字符串 | **4.17** | 13.5px |
+
+全站 14 个内容页扫描：7 页共 **25 个节点**命中——`/pitfalls/nextjs-window-not-defined` 9、`/pitfalls/react-18-upgrade/01-concurrent-rendering` 5、`/pitfalls/nextjs-16-cache-components` 3、`/techniques/git-worktree` 3、`/techniques/pnpm-patch` 2（#22863a）、`/tools/fzf` 2、`/pitfalls/react-18-upgrade/02-suspense-and-server-components` 1；其余 7 页 0。
+
+清单 A-02 明确要求「代码高亮（github-light）文字对比度同样达标」，故 A-02 仍判失败（面包屑/目录等 UI 文字部分已通过，见 2-3）。
+
+复现：生产构建后打开文章页，注入 axe-core 4.10.2 执行：
+
+```js
+await axe.run(document, { resultTypes: ["violations"] })
+// → color-contrast [serious] 9 nodes
+//   #6a737d on #f7f3ea = 4.34；#d73a49 on #f7f3ea = 4.13
+```
+
+修复建议（交内容渲染/前端 Bot）：把 `lib/content/render.ts:205` 的 `rehypePrettyCode` 主题从 `github-light` 换成 `github-light-high-contrast`，或对注释/关键字/字符串三类 token 加深色值后重跑 axe。
+
+### 失败 2：A-07 axe serious ≠ 0（阻塞）
+
+- `scrollable-region-focusable` serious 1 个节点：`.table-wrap`。表格包裹层 `overflow-x: auto`、无可聚焦内容，且 `content-visibility: auto` 使 axe 测得 `clientHeight=0 / scrollHeight=388`；1024 与 390 两个宽度各跑 2 次全部复现。修复建议：`lib/content/render.ts:172` 给包裹层加 `tabindex="0"`（可加 `role="group"` 与 `aria-label`），或对表格取消 `content-visibility`。
+- 文章页 axe 汇总：2 serious（color-contrast 9 nodes + scrollable 1 node）；首页、`/pitfalls`、`/insights`、`/search` 均 **0 violations**（passes 41/38/38/41）。
+- A-07 的「Lighthouse Accessibility ≥ 95」子项：本机未安装 Lighthouse（`npx --no-install lighthouse` 提示需安装 `lighthouse@13.8.0`），本轮未执行，转人工/安装后补测。
+
+复现：
+
+```js
+// 文章页注入 axe-core 4.10.2 后
+await axe.run(document, { resultTypes: ["violations"] })
+// → scrollable-region-focusable [serious] 1 node: .table-wrap
+//   文档内 .table-wrap：overflow-x:auto, tabindex=null, 无可聚焦子元素
+```
+
+## 2-3. 通过项（关键证据）
+
+### A-02 主诉（--ink-3 与 insights 强调色）已通过
+
+`--ink-3: #6e665a`（`app/globals.css:15`）；`--cat: #8c6017`（insights）。实测（Chrome CDP，`CSS.forcePseudoState` 强制 hover/visited）：
+
+| 节点 / 组合 | 字号 | 对比度 |
+| --- | --- | --- |
+| 面包屑「首页」/「踩坑记录」 | 13px | 5.33（hover 5.54，visited 5.33） |
+| 目录标题「本页目录」 | 12px | 5.33 |
+| 目录条目（非激活） | 13–13.5px | 5.33 / 8.65（激活项 14.00） |
+| 文章 meta（发布于/字数/时长） | 13px | 5.57 |
+| 页脚链接（默认 / hover） | 13.5px | 8.00 / 5.12 |
+| 行内代码 `#9c4a2e` | 14.08px | 5.19 |
+| `--ink-3` on paper / card / paper-2 / code-bg / code-inline-bg | — | 5.33 / 5.57 / 4.93 / 5.11 / 4.80 |
+| insights `#8c6017` on paper / card / cat-soft pill | — | 5.21 / 5.44 / 4.83 |
+
+axe 全量扫描中 **没有任何 `#8c6017` 相关节点触发** color-contrast（`/insights`、首页均 0 violations）。
+
+### R-09 触控目标（390×844）全部达标
+
+| 控件 | 实测 | 判定 |
+| --- | --- | --- |
+| 菜单按钮 | 44×44 | ✓ |
+| 搜索入口 | 44×44 | ✓ |
+| 黑体 / 衬线切换 | 53×44 / 53×44 | ✓ |
+| A− / A＋ | 44×44 / 44×44 | ✓ |
+| 复制本文链接 | 44×44 | ✓ |
+| 代码复制（prompts 文章页 `[data-copy-code]`） | 50×44 | ✓ |
+| 移动端目录条目 | 10 条均高 44（宽 324） | ✓ |
+
+页面 `scrollWidth = clientWidth = 390`，无横向滚动。
+
+### LINT-01 通过
+
+`npm run lint` → **exit 0，0 errors / 2 warnings**：`scripts/smoke-admin.mjs:149` `newSha` 未使用；`types/pagefind.d.ts:43` 无效 `eslint-disable`。`public/pagefind/**` 已加入 ignores；两处 react-hooks 错误已消除（编辑页渲染移出 try/catch；草稿读取改用 `useSyncExternalStore`）。
+
+### 构建与关键门禁（回归）
+
+```text
+npm run build → exit 0
+  check:content   → 文章 11 / 系列 1 / 章节 2（草稿 1 未发布）；2 条 promptVariables 告警
+  check:serialize → 15 篇内容文件逐字节一致
+  build:search    → 扫描 21 页，索引 14 个内容页
+  check:search    → Pagefind 1.6.0，zh-cn，14 页，623.2 KB
+```
+
+- sitemap：20 条（1 + 5 + 14），公式一致。
+- robots：仅 `Disallow: /admin`、`/admin/`、`/api/`。
+- Pagefind 中文命中：水合 7、缓存 2；草稿短语「没做完的 Node 版本迁移」0 命中，无 `node-version-migration` URL。
+- `/admin` mock 冒烟 26/26 通过（307 门禁、409 冲突、1MB 上限、逐字节往返、token 失效等；admin 源码改动后回归正常）。
+- A-06：reduce 下 `a`/`button`/`article` 的 transition/animation 均为 1e-05s，`scroll-behavior: auto`。
+
+## 2-4. 需人工确认（不变项）
+
+- A-07 的 Lighthouse Accessibility ≥95 子项（未安装 Lighthouse，未执行）。
+- 轮次 1 遗留人工阻塞 16 项：F-15、F-20、R-10、P-02、P-03、P-04、L-01、L-05、L-06、L-07、L-08、L-10、L-11、G-03、G-04、G-05。
+- 搜索面板 Web Components 的 axe 覆盖不足，仍以 F-11/F-15 人工键盘测试兜底（清单原口径）。
+
+## 2-5. 阻塞项汇总（更新）
+
+- 已清除：R-09（非阻塞）、LINT-01（附加）。
+- 仍阻塞：**A-02**（收窄为代码高亮 token 颜色）、**A-07**（`.table-wrap` 键盘可滚动 + Lighthouse 未测），以及上述 16 项人工确认。
+- **轮次 2 结论：阻塞未清零，暂不建议上线。** 交回：
+  - 内容渲染/前端 Bot：Shiki 主题改用 `github-light-high-contrast`（或加深注释/关键字/字符串三色）→ 重跑文章页 axe。
+  - 前端 Bot：`.table-wrap` 加 `tabindex="0"`（或等效键盘可滚动方案）→ 重跑 axe。
