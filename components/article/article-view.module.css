@@ -686,4 +686,11 @@
     padding: 12px 14px;
     font-size: 13px;
   }
+
+  /* 代码块复制按钮：触控目标 ≥44×44（R-09） */
+  .body :global(.copy-code) {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+  }
 }

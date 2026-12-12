@@ -27,6 +27,16 @@
   color: var(--paper);
 }
 
+@media (max-width: 480px) {
+  /* 触控目标 ≥44×44（R-09） */
+  .filter {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+  }
+}
+
 .timeline {
   display: grid;
   gap: var(--sp-4);

@@ -78,3 +78,26 @@
   border-color: var(--ink-3);
   color: var(--ink);
 }
+
+@media (max-width: 480px) {
+  /* 触控目标 ≥44×44（R-09）：字号、衬线切换与复制链接 */
+  .seg button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 14px;
+  }
+
+  .fsBtn {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .fsValue {
+    min-width: 44px;
+  }
+
+  .iconBtn {
+    width: 44px;
+    height: 44px;
+  }
+}
