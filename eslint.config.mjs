@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Pagefind 搜索索引与运行时是构建产物，不对其做源码 lint
+    "public/pagefind/**",
   ]),
 ]);
 

@@ -35,26 +35,37 @@ export default async function AdminEditPage({
     notFound();
   }
 
+  let file: Awaited<ReturnType<typeof loadEditableFile>> = null;
+  let githubError: GitHubError | null = null;
+
   try {
-    const file = await loadEditableFile(relPath);
-    if (!file) notFound();
-    return <ContentEditor mode="edit" initial={file} />;
+    file = await loadEditableFile(relPath);
   } catch (error) {
     if (error instanceof GitHubError) {
-      return (
-        <div className={styles.error} role="alert">
-          <h1 className={styles.errorTitle}>无法读取文件</h1>
-          <p className={styles.errorText}>{error.message}</p>
-          <p className={styles.errorHint}>
-            该错误来自 GitHub API；公开站点不受影响。检查 GITHUB_TOKEN
-            等环境变量后，可返回列表重试。
-          </p>
-          <Link className={styles.back} href="/admin">
-            返回内容列表
-          </Link>
-        </div>
-      );
+      githubError = error;
+    } else {
+      throw error;
     }
-    throw error;
   }
+
+  // 渲染放在 try/catch 之外：渲染期错误交给错误边界，而不是被这里吞掉。
+  if (githubError) {
+    return (
+      <div className={styles.error} role="alert">
+        <h1 className={styles.errorTitle}>无法读取文件</h1>
+        <p className={styles.errorText}>{githubError.message}</p>
+        <p className={styles.errorHint}>
+          该错误来自 GitHub API；公开站点不受影响。检查 GITHUB_TOKEN
+          等环境变量后，可返回列表重试。
+        </p>
+        <Link className={styles.back} href="/admin">
+          返回内容列表
+        </Link>
+      </div>
+    );
+  }
+
+  if (!file) notFound();
+
+  return <ContentEditor mode="edit" initial={file} />;
 }

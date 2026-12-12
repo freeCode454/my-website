@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
   type ReactNode,
 } from "react";
@@ -79,6 +80,43 @@ interface FormState {
 interface DraftSnapshot {
   savedAt: number;
   form: Partial<FormState>;
+}
+
+function subscribeDraftStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
+/**
+ * 挂载后读取一次本地草稿。
+ * 服务端快照固定为 null，避免 hydration 不一致；localStorage 作为外部存储接入，
+ * 不在 effect 里同步 setState。
+ */
+function useLocalDraft(key: string): DraftSnapshot | null {
+  const raw = useSyncExternalStore(
+    subscribeDraftStorage,
+    () => {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    () => null,
+  );
+
+  return useMemo(() => {
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw) as DraftSnapshot;
+      if (parsed && parsed.form && typeof parsed.form === "object") {
+        return parsed;
+      }
+    } catch {
+      // 草稿损坏时静默忽略
+    }
+    return null;
+  }, [raw]);
 }
 
 interface Failure {
@@ -272,7 +310,6 @@ export function ContentEditor({ mode, initial, defaultColumn }: ContentEditorPro
   const [restored, setRestored] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const [savedDraft, setSavedDraft] = useState<DraftSnapshot | null>(null);
   const [stash, setStash] = useState<DraftSnapshot | null>(null);
 
   const dirtyRef = useRef(false);
@@ -283,6 +320,12 @@ export function ContentEditor({ mode, initial, defaultColumn }: ContentEditorPro
     mode === "edit" && initial
       ? `kb-admin-draft:${initial.path}`
       : "kb-admin-draft:new";
+
+  const localDraft = useLocalDraft(draftKey);
+  const [dismissedDraftKey, setDismissedDraftKey] = useState<string | null>(
+    null,
+  );
+  const savedDraft = dismissedDraftKey === draftKey ? null : localDraft;
 
   const contentPath =
     mode === "edit" && initial
@@ -301,19 +344,6 @@ export function ContentEditor({ mode, initial, defaultColumn }: ContentEditorPro
   }, [initial]);
 
   /* —— 本地草稿：进入页面时检测；编辑时每 2 秒落盘 —— */
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(draftKey);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as DraftSnapshot;
-      if (parsed && parsed.form && typeof parsed.form === "object") {
-        setSavedDraft(parsed);
-      }
-    } catch {
-      // 草稿损坏时静默忽略
-    }
-  }, [draftKey]);
-
   useEffect(() => {
     if (firstDraftEffect.current) {
       firstDraftEffect.current = false;
@@ -357,7 +387,7 @@ export function ContentEditor({ mode, initial, defaultColumn }: ContentEditorPro
     } catch {
       // 忽略
     }
-    setSavedDraft(null);
+    setDismissedDraftKey(draftKey);
   }
 
   function restoreFromDraft(snapshot: DraftSnapshot) {
@@ -653,7 +683,7 @@ export function ContentEditor({ mode, initial, defaultColumn }: ContentEditorPro
               className={styles.bannerBtn}
               onClick={() => {
                 restoreFromDraft(savedDraft);
-                setSavedDraft(null);
+                setDismissedDraftKey(draftKey);
                 setNotice("已恢复本地草稿；保存前会提示确认覆盖远端。");
               }}
             >
