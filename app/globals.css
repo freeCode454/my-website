@@ -83,7 +83,8 @@
   --cat-soft: #e9edfb;
 }
 [data-column="insights"] {
-  --cat: #9a6b1b;
+  /* 比原 #9a6b1b 略深，保持土金色相；在浅底 pill 与纸面上均 ≥4.5:1 */
+  --cat: #8c6017;
   --cat-soft: #f8efd9;
 }
 
