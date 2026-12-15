@@ -61,7 +61,7 @@ export function ReadingControls() {
           className={styles.fsBtn}
           onClick={() => setSizeIndex((index) => Math.max(0, index - 1))}
           disabled={sizeIndex === 0}
-          aria-label="减小字号"
+          aria-label="减小字号 A−"
         >
           A−
         </button>
@@ -75,7 +75,7 @@ export function ReadingControls() {
             setSizeIndex((index) => Math.min(SIZES.length - 1, index + 1))
           }
           disabled={sizeIndex === SIZES.length - 1}
-          aria-label="增大字号"
+          aria-label="增大字号 A＋"
         >
           A＋
         </button>
