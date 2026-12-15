@@ -69,6 +69,8 @@ content/
 
 ## 部署（Vercel）
 
+详细分步操作（GitHub 登录 Vercel、导入仓库、环境变量生成与配置、Analytics、域名、部署后验收、免费额度与排错）见 [`docs/deploy-guide.md`](docs/deploy-guide.md)。
+
 1. Vercel 新建项目并连接 GitHub 仓库；Production Branch 设为 `master`，Node.js 22.x。
 2. 环境变量（Production）：`SITE_URL`、`AUTH_SECRET`、`ADMIN_PASSWORD`、
    `GITHUB_TOKEN`、`GITHUB_OWNER`、`GITHUB_REPO`、`GITHUB_BRANCH=master`。
@@ -79,6 +81,7 @@ content/
 
 ## 文档
 
+- `docs/deploy-guide.md`：Vercel 上线部署操作清单（面向站主的分步指南）
 - `docs/architecture-v0.1.md`：平台架构（路由、搜索、鉴权、在线编辑、部署）
 - `docs/acceptance-checklist-v0.1.md`：上线验收清单
 - `docs/content-spec-v0.1.md`：内容规范（frontmatter 与写作口径）
