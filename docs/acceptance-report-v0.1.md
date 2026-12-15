@@ -367,3 +367,97 @@ npm run build → exit 0
 - **轮次 2 结论：阻塞未清零，暂不建议上线。** 交回：
   - 内容渲染/前端 Bot：Shiki 主题改用 `github-light-high-contrast`（或加深注释/关键字/字符串三色）→ 重跑文章页 axe。
   - 前端 Bot：`.table-wrap` 加 `tabindex="0"`（或等效键盘可滚动方案）→ 重跑 axe。
+
+---
+
+# 轮次 3 复验记录（定向：A-02 代码高亮 / A-07 表格与可访问名称 / 门禁回归）
+
+- 验收时间：2026-12-15 20:39–20:46；生产构建 `next start` 于 `127.0.0.1:3100`，mock GitHub 于 `127.0.0.1:4010`。
+- 验收基准 commit：**`d81ed38`**（`fix(a11y): 字号按钮可访问名称包含可见文本（label-content-name-mismatch）`）。`git fetch` 后 `HEAD = origin/master = d81ed38`，领先/落后 = 0/0，工作区干净，无需快进。
+- 本轮核对的 3 个修复提交（均仅改 1 个源文件）：
+  - `ccef184`（A-02）：`lib/content/render.ts` 用 Shiki `colorReplacements` 将 github-light 的 `#6a737d→#586069`、`#d73a49→#b31d28`、`#22863a→#116329`、`#e36209→#9a4a06`。
+  - `b7e152e`（A-07）：`lib/content/render.ts` 为 `.table-wrap` 增加 `tabindex="0"`、`role="group"`、`aria-label="表格，可横向滚动"`。
+  - `d81ed38`：`components/article/reading-controls.tsx` 字号按钮 `aria-label` 改为「减小字号 A−」「增大字号 A＋」。
+- 环境同轮次 1/2：Windows 10.0.26300 / Node v24.18.0（engines 22.x，EBADENGINE 警告仍在）/ npm 11.16.0 / Chrome 158 headless（CDP）/ axe-core 4.10.2。
+- 业务代码未改动；本记录仅追加报告文件。来函「A-06/A-07」中 axe/Lighthouse 门槛按清单为 **A-07**；A-06（动效减弱）本轮一并抽检。
+
+## 3-1. 分组结果（本轮定向项）
+
+| 分组 | 条目 | 结果摘要 |
+| --- | --- | --- |
+| 通过 | A-02 | 代码高亮 67 个带色 span、7 种颜色最低 **5.68**；旧色 0 残留；UI 抽检无回归；全站 14 内容页 axe color-contrast = 0 |
+| 通过 | A-07（axe 部分） | 22 个页面全量 axe **0 violations**（首页 / 5 栏目页 / 搜索页 / 管理登录页 / 14 内容页）；color-contrast、scrollable-region-focusable、label-content-name-mismatch 均 0；`.table-wrap` 键盘 Tab 可聚焦且焦点可见；字号按钮 AX 名称含可见文本 |
+| 通过 | 门禁回归 | lint / build / sitemap / robots / Pagefind / draft 隔离 / `/admin` mock 冒烟 26/26；A-06、R-09 抽检无回归 |
+| 需人工确认 | A-07（Lighthouse 子项） | Lighthouse 仍未安装 → Accessibility ≥95 保持人工 |
+
+**85 项总口径更新：通过 59 / 失败 0 / 需人工确认 26（其中阻塞 17：A-07 + 16 项；非阻塞 9）。自动化可验证范围内无失败项。**
+
+## 3-2. A-02 复测（代码高亮 + 无回归）
+
+文章页 `/pitfalls/nextjs-window-not-defined` 全量 token（`#article-body pre code span` 带内联 color，共 67 个 span、7 色；背景 `--code-bg #f7f3ea`）：
+
+| 颜色 | 角色（示例） | 节点数 | 对比度 |
+| --- | --- | --- | --- |
+| `#005cc5` | 命令/函数（`-rn`/`--include=`） | 8 | 5.68 |
+| `#586069` | 注释（替换原 `#6a737d`） | 1 | 5.76 |
+| `#6f42c1` | 命令（`grep`/`head`） | 7 | 5.88 |
+| `#b31d28` | 关键字/操作符（替换原 `#d73a49`） | 20 | 6.07 |
+| `#116329` | 标签/字符串（替换原 `#22863a`） | 2 | 6.68 |
+| `#032f62` | 字符串 | 7 | 11.95 |
+| `#24292e` | 标识符 | 22 | 13.25 |
+
+- 旧色 `#6a737d`、`#d73a49`、`#22863a`、`#e36209` 页面内 0 处残留；最低 5.68 ≥ 4.5。
+- 全站 14 内容页 axe 全量扫描：color-contrast = **0**（轮次 2 为 7 页 25 节点，本轮清零）。
+- UI 抽检（无回归）：面包屑「首页」5.33、目录标题「本页目录」5.33、目录条目 14.00 / 8.65 / 5.33、meta 5.57；`--ink-3 #6e665a` on paper / card 5.33 / 5.57；insights `#8c6017` on paper / card / cat-soft = 5.21 / 5.44 / 4.83。
+
+## 3-3. A-07 axe 与可访问性验证
+
+- 全量 axe-core 4.10.2（`axe.run(document, { resultTypes: ["violations"] })`）覆盖 **22 个页面**：`/`、`/pitfalls`、`/techniques`、`/prompts`、`/tools`、`/insights`、`/search`、`/admin/login`、14 个内容页（文章 11 + 系列总览 1 + 章节 2）。结果：**全部 0 violations**（合计 893 项 pass，单页 38–47）；critical / serious / moderate / minor 均为 0（无豁免项）。
+- 重点规则：color-contrast 0；scrollable-region-focusable 0；label-content-name-mismatch 0。
+- 文章页 390×844 复跑：0 violations；`scrollWidth = clientWidth = 390`。
+- `.table-wrap`（文章页 1 处）：`tabindex="0"`、`role="group"`、`aria-label="表格，可横向滚动"`、`overflow-x: auto`。键盘实测：焦点置于上一焦点（代码块 `PRE`）后按 Tab → `document.activeElement` 为 `.table-wrap`，`:focus-visible` 命中，outline `2px solid rgb(53, 89, 216)`、offset 2px（命中 `app/globals.css:163` 的 `:focus-visible` 规则）。
+- 字号按钮：可见文本「A−」「A＋」；`aria-label`「减小字号 A−」「增大字号 A＋」均包含可见文本；CDP 无障碍树 role=button、name 同上（所在 group 名「字号」）。
+- label-content-name-mismatch 单独 runOnly：violations 0；passes 3 个节点（`.uHr_TW_trigger`、`button[aria-label="减小字号 A−"]`、`button[aria-label="增大字号 A＋"]`）。
+- Lighthouse Accessibility ≥95：本机仍未安装（`npx --no-install lighthouse` 提示需安装 `lighthouse@13.8.0`），保持人工 / 安装后补测。
+
+复现：
+
+```js
+// 任意页面注入 axe-core 4.10.2 后
+await axe.run(document, { resultTypes: ["violations"] })
+// → []（22 个页面全部为空；文章页重点规则单独复跑亦为 0）
+await axe.run(document, { runOnly: { type: "rule", values: ["label-content-name-mismatch"] }, resultTypes: ["violations", "passes"] })
+// → violations: []；passes 含字号按钮 2 个 + 页面搜索触发按钮 1 个
+// .table-wrap 键盘验证：聚焦上一焦点后 Input.dispatchKeyEvent Tab
+// → activeElement === .table-wrap；matches(':focus-visible') === true；outline: 2px solid rgb(53,89,216)
+```
+
+## 3-4. 关键门禁回归（通过）
+
+```text
+npm run lint → exit 0（0 errors / 2 warnings：scripts/smoke-admin.mjs:149 newSha 未使用；types/pagefind.d.ts:43 无效 eslint-disable）
+npm run build → exit 0
+  check:content   → 独立文章 11 / 系列 1 / 章节 2（14 个可索引页面，草稿 1 未发布）；2 条 promptVariables 告警
+  check:serialize → 15 篇内容文件逐字节一致
+  build:search    → 扫描 21 页，索引 14 个内容页
+  check:search    → Pagefind 1.6.0，zh-cn，14 页，623.2 KB
+```
+
+- sitemap：20 条（1 + 5 + 14）。
+- robots：仅 `Disallow: /admin`、`/admin/`、`/api/`。
+- Pagefind 中文命中：水合 7、缓存 2；草稿短语「没做完的 Node 版本迁移」0 命中，无 `node-version-migration` URL。
+- `/admin` mock 冒烟：**26/26 通过**（门禁 307、登录 401/200、409 冲突、1MB 上限、逐字节往返、token 失效等）。
+- A-06 抽检：`prefers-reduced-motion: reduce` 下 `a`/`button`/`article` 的 transition / animation = 1e-05s。
+- R-09 抽检（390px）：菜单 44×44、搜索 44×44、A−/A＋ 44×44、复制本文链接 44×44、黑体/衬线 53×44，无回归。
+
+## 3-5. 需人工确认（26 项）
+
+- 阻塞（17）：A-07 的 Lighthouse Accessibility ≥95 子项（未安装）；F-15、F-20、R-10、P-02、P-03、P-04、L-01、L-05、L-06、L-07、L-08、L-10、L-11、G-03、G-04、G-05。
+- 非阻塞（9）：R-08、P-05、P-06、P-10、L-09、L-13、L-14、G-06、G-07。
+- 搜索面板 Web Components 的 axe 覆盖不足，仍以 F-11/F-15 人工键盘测试兜底。
+
+## 3-6. 阻塞项汇总（更新）
+
+- 自动化失败项：**0**（轮次 2 的 A-02 代码高亮、`.table-wrap` 可聚焦均已修复；R-09、LINT-01 已于轮次 2 清除）。
+- 仍阻塞上线：**17 项需人工确认**（A-07 的 Lighthouse 子项 + 16 项部署 / 真机 / 长文性能人工项）。
+- **轮次 3 结论：自动化可验证范围内无阻塞项，暂无代码侧待修项；上线前需完成 17 项人工确认。**
