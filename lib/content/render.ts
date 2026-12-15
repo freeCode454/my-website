@@ -187,13 +187,22 @@ function rehypeImageAttrs() {
   };
 }
 
-/** 表格外包一层可横向滚动的容器，避免窄屏把版心撑破 */
+/** 表格外包一层可横向滚动、可键盘聚焦的容器，避免窄屏把版心撑破 */
 function rehypeTableWrap() {
   return (tree: HastRoot) => {
     visit(tree, "element", (node, index, parent) => {
       if (node.tagName !== "table") return;
       if (!parent || typeof index !== "number") return;
-      parent.children[index] = el("div", { className: ["table-wrap"] }, [node]);
+      parent.children[index] = el(
+        "div",
+        {
+          className: ["table-wrap"],
+          tabIndex: 0,
+          role: "group",
+          ariaLabel: "表格，可横向滚动",
+        },
+        [node],
+      );
       return SKIP;
     });
   };
