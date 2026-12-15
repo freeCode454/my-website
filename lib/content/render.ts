@@ -5,6 +5,8 @@ import remarkRehype from "remark-rehype";
 import rehypeSlug from "rehype-slug";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeStringify from "rehype-stringify";
+import githubLight from "@shikijs/themes/github-light";
+import type { ThemeRegistrationRaw } from "shiki";
 import GithubSlugger from "github-slugger";
 import { SKIP, visit } from "unist-util-visit";
 import { toString } from "mdast-util-to-string";
@@ -38,6 +40,28 @@ export interface RenderedArticle {
   html: string;
   toc: TocItem[];
 }
+
+/**
+ * github-light 中注释 / 关键字 / 标签（diff 新增行等）在暖色代码底
+ * --code-bg (#f7f3ea) 上低于 WCAG AA 4.5:1，用 Shiki 的 colorReplacements
+ * 把这些色阶整体加深，其余配色保持原样（A-02）：
+ *   注释 #6a737d (4.35) → #586069 (5.76)
+ *   关键字 #d73a49 (4.13) → #b31d28 (6.07)
+ *   标签/新增行 #22863a (4.18) → #116329 (6.68)
+ *   变量 #e36209 (3.15) → #9a4a06 (5.65)
+ */
+const codeTheme: ThemeRegistrationRaw = {
+  ...githubLight,
+  // isJSONTheme（rehype-pretty-code）靠对象是否自带 tokenColors 判断内联主题；
+  // Shiki 规范化时以 settings 为准，两者都保留同一份 token 规则。
+  settings: [...(githubLight.tokenColors ?? [])],
+  colorReplacements: {
+    "#6a737d": "#586069",
+    "#d73a49": "#b31d28",
+    "#22863a": "#116329",
+    "#e36209": "#9a4a06",
+  },
+};
 
 const LANGUAGE_LABEL: Record<string, string> = {
   text: "TEXT",
@@ -202,7 +226,7 @@ export async function renderMarkdown(
   const hast = await unified()
     .use(remarkRehype)
     .use(rehypeSlug)
-    .use(rehypePrettyCode, { theme: "github-light", keepBackground: false })
+    .use(rehypePrettyCode, { theme: codeTheme, keepBackground: false })
     .use(rehypeCodeToolbar, {
       withCopyButton: options.withCopyButtons === true,
     })
