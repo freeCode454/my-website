@@ -361,14 +361,15 @@ sudo tail -n 100 /var/log/my-website-deploy.log   # 部署脚本完整日志（�
 | 回滚 | Instant Rollback + git revert | `--ref=<commit>` 快速回滚，或 `git revert` 后 push |
 | 额度 | Hobby 限额（部署 100 次/天等） | 受服务器规格与带宽限制；无部署次数限制 |
 
-验收清单（`docs/acceptance-checklist-v0.1.md`）里与 Vercel 绑定的条目按以下对应执行（清单原文保持不动）：
+验收清单（`docs/acceptance-checklist-v0.1.md`）已按云服务器部署口径修订（2026-12-17，commit `6dbd61a`：L 组 14→19、总条目 90，新增 L-15～L-19），本指南与 `deploy/` 即其对应实现，验收直接以新版清单为准，无需再按旧 Vercel 条目换算。对应关系：
 
-- **L-01 HTTPS**：Caddy 证书有效、http→https 跳转、Cookie 带 `Secure`；
-- **L-05 统计**：自建方案下 Vercel Analytics 不渲染，记 N/A（如接入替代统计再验）；
-- **L-06 环境变量**：同一套 7 个变量，逐项核对 `/etc/my-website.env`；
-- **L-09 域名与 canonical**：`SITE_URL` = 实际域名，sitemap/canonical 一致；改域名后 `--rebuild`；
-- **L-10 项目设置**：对应为 Node 22.x、构建命令 `npm run build`（日志有 Pagefind）、生产分支 `master`、自动更新（webhook/timer）生效一次实际链路；`.gitignore` 要求不变；
-- **F-22 保存 ≠ 上线**：保存提示文案仍写 Vercel（沿用架构口径），云服务器实际等待 webhook/timer 触发后的 1–3 分钟部署。
+- **L-01 HTTPS**：Caddy 自动签发并自动续期证书（记录到期时间、`journalctl -u caddy` 无报错）、http→https 跳转、Cookie 带 `Secure`；
+- **L-05 统计**：首版不启用访问统计（清单 0.3-6），生产页面无 `_vercel/insights` 引用与 analytics 请求，按清单记 N/A 并写明原因；
+- **L-06 环境变量**：同一套 7 个变量在 `/etc/my-website.env`（root 600）逐项核对；webhook 专用变量单独放 `/etc/my-website-webhook.env`，不混入应用 env；
+- **L-09 域名与 canonical**：域名实名、DNS 解析、大陆地域备案状态，`SITE_URL` 与 canonical/sitemap/robots 一致；改域名或 `SITE_URL` 后 `--rebuild` 复核；
+- **L-10 云服务器运行环境与构建口径**：Ubuntu LTS、Node 22.x、2C2G 起、专用用户 `mywebsite`、root 所有脚本副本、`npm run build`（日志确认 Pagefind）、生产分支 `master`、脚本仅 `merge --ff-only`；
+- **L-15～L-19（新增）**：自动更新链路（webhook 方案 A / timer 方案 B，L-15）、反向代理与安全响应头（L-16）、进程守护/健康检查/日志（L-17）、安全组与主机安全（L-18）、备份与恢复（L-19），分别对应本指南 §3、§2.6、§2.4/§2.5/§4、§6、§5.3；
+- **F-22 保存 ≠ 上线**：提示文案沿用架构口径仍写「Vercel 将在约 1–3 分钟内自动部署」（语义为「已提交，部署中」），云服务器实际由 webhook/timer 触发重建，部署完成后线上才更新（清单 F-22 同口径）。
 
 ---
 
