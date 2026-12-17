@@ -1,0 +1,23 @@
+# /etc/systemd/system/my-website-webhook.service
+# GitHub push webhook 接收器（推荐方案 A）。
+# 只监听 127.0.0.1:9000，由 Caddy 通过 HTTPS 路径 /hooks/deploy 反代；
+# 校验 X-Hub-Signature-256 后，仅当 push 到 DEPLOY_BRANCH（默认 master）时触发
+# /usr/local/sbin/my-website-deploy（root 所有、应用用户不可改）。
+# 安装：复制到 /etc/systemd/system/ 后 sudo systemctl daemon-reload
+# 启用：sudo systemctl enable --now my-website-webhook.service
+
+[Unit]
+Description=my-website GitHub webhook listener
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/my-website-webhook.env
+ExecStart=/usr/bin/node /usr/local/sbin/my-website-webhook.mjs
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

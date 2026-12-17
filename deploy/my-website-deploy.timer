@@ -1,0 +1,17 @@
+# /etc/systemd/system/my-website-deploy.timer
+# 备选自动更新方案 B：每 3 分钟检查一次 origin/master，有新提交才构建重启。
+# 不需要公网 webhook 入口；延迟最多约 3 分钟 + 构建时间。
+# 启用：sudo systemctl enable --now my-website-deploy.timer
+# 查看：systemctl list-timers my-website-deploy.timer；journalctl -u my-website-deploy -f
+
+[Unit]
+Description=Check GitHub master for my-website every 3 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=3min
+AccuracySec=15s
+Unit=my-website-deploy.service
+
+[Install]
+WantedBy=timers.target

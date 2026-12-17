@@ -1,0 +1,29 @@
+# /etc/systemd/system/my-website.service
+# 站点常驻进程：next start 只监听本机 127.0.0.1:3000，由 Caddy 反代并终止 HTTPS。
+# 安装：sudo cp deploy/my-website.service /etc/systemd/system/ && sudo systemctl daemon-reload
+# 启用：sudo systemctl enable --now my-website.service
+
+[Unit]
+Description=my-website (Next.js production server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mywebsite
+Group=mywebsite
+WorkingDirectory=/opt/my-website
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/my-website.env
+ExecStart=/usr/bin/npm start -- -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=3
+
+# 基础加固：站点运行时不需要写系统目录
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

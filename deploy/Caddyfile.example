@@ -1,0 +1,27 @@
+# /etc/caddy/Caddyfile —— 云服务器反向代理 + 自动 HTTPS 示例
+#
+# 使用前把 your-domain.example.com 换成你的真实域名，并确认：
+#   1. 域名 DNS A 记录已指向服务器公网 IP；
+#   2. 安全组/防火墙已放行 80 与 443（Caddy 用 80 完成 ACME 校验并跳转 443）。
+# 保存后执行：sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+
+your-domain.example.com {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# GitHub webhook 入口（使用推荐方案 A「webhook 自动更新」时取消下面注释；
+	# 使用方案 B「定时轮询」或纯手动更新时保持注释即可）。
+	# 监听器只绑定 127.0.0.1:9000，公网只通过本路径的 HTTPS 访问，并由 HMAC 校验 secret。
+	# handle /hooks/deploy {
+	# 	reverse_proxy 127.0.0.1:9000
+	# }
+
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}

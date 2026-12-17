@@ -1,0 +1,14 @@
+# /etc/systemd/system/my-website-deploy.service
+# 一次性部署任务（由 my-website-deploy.timer 每 3 分钟触发，或手动 systemctl start 触发）。
+# 执行 root 所有的 /usr/local/sbin/my-website-deploy；无新提交时脚本会立即退出。
+
+[Unit]
+Description=my-website deploy (pull, build, restart)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/my-website-deploy
+TimeoutStartSec=900

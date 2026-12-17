@@ -1172,6 +1172,8 @@ export async function POST(req: NextRequest) {
 ## 6. 部署流程与 Vercel 免费额度
 
 > 仓库与部署：GitHub 是唯一主仓库；Vercel 通过原生 Git 集成连接 GitHub，push 到生产分支即自动构建部署。没有第二仓库，也没有外部流水线。
+>
+> **部署口径更新（2026-12-15）**：站主已决定改用**阿里云服务器 + 自购域名自建部署**，生产部署步骤与配套文件以 [`docs/deploy-guide-cloud.md`](deploy-guide-cloud.md) 和仓库 `deploy/` 为准（Caddy 自动 HTTPS + systemd 常驻 + GitHub webhook / 定时器触发重建）。本章 Vercel 相关内容保留作为**备选方案与技术参考**；其中 `master` 分支、环境变量清单（6.3）、`npm run build` 构建口径（含 Pagefind `postbuild`）与「Git 提交后自动重建上线」的要求同样适用于自建方案。
 
 ### 6.1 GitHub 主仓库与首次推送（含用户待办）
 
@@ -1341,7 +1343,7 @@ Vercel 原生支持 GitHub，push 即部署，不需要本地部署工具。步�
 
 - **国内静态托管 / 对象存储 + CDN**：需要 `output: 'export'`，会失去管理员密码校验、加密 Cookie、`/admin` 保存 API 与在线编辑；国内自定义域名通常还要求 ICP 备案。**不推荐**作为本项目方案，仅作提示。
 - **其他支持 Git 的 PaaS（Netlify / Cloudflare Pages 等）**：可能支持 Next.js，但 `proxy.ts` 的 Node runtime、Vercel Functions 限制与管理页动态行为都需要逐项验证；不是无成本平移。只有 Vercel 国内速度不可接受时才值得评估。
-- **自建服务器 / 容器**：可控性最高，也能选国内节点，但要把系统更新、TLS、备份、限流、防爆破全部自己承担；对个人知识站是明显的运维负担，不纳入 v1。
+- **自建服务器 / 容器**：可控性最高，也能选国内节点，但要把系统更新、TLS、备份、限流、防爆破全部自己承担；对个人知识站是明显的运维负担，不纳入 v1。（2026-12-15 口径更新：站主已选择自建云服务器方案，落地步骤见 `docs/deploy-guide-cloud.md`、配套文件见 `deploy/`，上述运维项由该清单承接。）
 - 不展开其他托管方案；如果 Vercel 国内速度不可接受，应把它当作架构级取舍重新评估，而不是微调。
 
 ### 6.9 何时需要升级/换方案

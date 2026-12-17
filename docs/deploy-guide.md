@@ -1,4 +1,7 @@
-# 上线部署操作清单（Vercel）
+# 上线部署操作清单（Vercel · 备选方案）
+
+> **当前主方案已改为阿里云服务器自建部署**：见 [`deploy-guide-cloud.md`](deploy-guide-cloud.md) 与仓库 `deploy/` 目录（Caddy + systemd + GitHub webhook / 定时器）。
+> 本文保留作为**备选方案**（想用 Vercel 零配置部署时）与技术对照，不再作为默认上线路径。
 
 - 适用版本：`master` 分支当前代码（Next.js 16 + Pagefind + `/admin` 在线编辑）
 - 目标：把 `freeCode454/my-website` 部署到 Vercel Hobby（免费版），先用 `*.vercel.app` 域名跑通，后续可再绑自定义域名
