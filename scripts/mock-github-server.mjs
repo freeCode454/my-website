@@ -12,9 +12,13 @@
  *
  * 鉴权：所有 /repos 请求必须带 `Authorization: Bearer mock-token`（可用 MOCK_TOKEN 覆盖）。
  * 启动：node scripts/mock-github-server.mjs [端口]
+ * 可选：MOCK_CONTENT_DIR=<仓库 content 目录> 时，用真实内容文件作为种子（仅读入内存，
+ *       保存只改内存 mock、不回写磁盘），用于本地演示 /admin 内容列表与编辑。
  */
 import http from "node:http";
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_PORT ?? 4010);
 const TOKEN = process.env.MOCK_TOKEN ?? "mock-token";
@@ -83,6 +87,29 @@ tags:
 章节正文。
 `,
 );
+
+const CONTENT_DIR = process.env.MOCK_CONTENT_DIR?.trim();
+
+/** 递归读取目录下全部 .md 作为 mock 种子（只读磁盘，保存不回写） */
+function seedFromDir(dir, rel = "") {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const abs = path.join(dir, entry.name);
+    const nextRel = rel ? `${rel}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      seedFromDir(abs, nextRel);
+    } else if (entry.isFile() && entry.name.endsWith(".md")) {
+      setFile(`content/${nextRel}`, fs.readFileSync(abs, "utf8"));
+    }
+  }
+}
+
+if (CONTENT_DIR) {
+  files.clear();
+  seedFromDir(CONTENT_DIR);
+  console.log(
+    `已从 ${CONTENT_DIR} 载入 ${files.size} 个真实内容文件作为 mock 种子（仅内存保存，不回写磁盘）`,
+  );
+}
 
 function send(res, status, data, headers = {}) {
   const body = typeof data === "string" ? data : JSON.stringify(data);
