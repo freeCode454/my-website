@@ -2,9 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(250, 248, 244, 0.86);
-  backdrop-filter: saturate(160%) blur(12px);
-  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  /* 不透明背景：滚动时正文从顶栏下方经过，避免文字透出来影响可读性 */
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 
